@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f5f8b"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes">
-<title>Banco de Questões – Dashboard v42</title>
+<title>Banco de Questões – Dashboard v43</title>
 <style>
 :root{--bg:#f3f4f1;--card:#fff;--tx:#1b1f23;--mut:#66707a;--bd:#d9dcd6;--ac:#1f5f8b;--ok:#1e8e4e;--er:#c83a3a;--wn:#d99a12;--okb:#e1f3e8;--erb:#fae4e4}
 @media(prefers-color-scheme:dark){:root{--bg:#121516;--card:#1b2023;--tx:#e8ebea;--mut:#9aa5ad;--bd:#303a40;--ac:#6db3e8;--ok:#4cc585;--er:#ff7b7b;--wn:#f0b429;--okb:#14301f;--erb:#3a1c1c}}
@@ -2262,7 +2262,7 @@ if(com&&!$("#vqc").value.trim())$("#vqc").value=com;alert("Detectei "+L.length+"
 // ===== v40: integridade e preservação =====
 const EXTRA={leis:[],cues:[]};
 function h53(s,seed=0){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,c;i<s.length;i++){c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(16)}
-function extraObj(){const q=Object.values(DB.Q);return{leis:EXTRA.leis,cues_video:EXTRA.cues,app_versao:"v42",integridade:{questoes:q.length,resolucoes:DB.R.length,leis:EXTRA.leis.length,cues_video:EXTRA.cues.length,hash:h53(JSON.stringify([q,DB.R]))}}}
+function extraObj(){const q=Object.values(DB.Q);return{leis:EXTRA.leis,cues_video:EXTRA.cues,app_versao:"v43",integridade:{questoes:q.length,resolucoes:DB.R.length,leis:EXTRA.leis.length,cues_video:EXTRA.cues.length,hash:h53(JSON.stringify([q,DB.R]))}}}
 async function refreshExtra(){try{EXTRA.leis=(await lgTx("readonly",s=>s.getAll()))||[]}catch(e){}try{EXTRA.cues=(await vdTx("readonly",s=>s.getAll()))||[]}catch(e){}}
 async function restoreExtra(j){let a=0,b=0;
 for(const n of j.leis||[]){if(!n||!n.codigo)continue;try{if(!(await lgTx("readonly",s=>s.get(n.codigo)))){await lgTx("readwrite",s=>s.put(n));LG.m[n.codigo]=n;delete LG.idx[n.codigo];a++}}catch(e){}}
@@ -2312,7 +2312,7 @@ if(t.p)h+=`<div class="vd-qf">📁 <b>${esc(t.p)}</b><br><button class="btn" dat
 function tgHint(q){const t=q.tg||{};return t.q?"Resolva lá, volte e marque a alternativa abaixo.":"Marque a alternativa abaixo."}
 tgIn=function(){const g=S.tg,I=(id,ph,k)=>`<input type="text" inputmode="url" autocapitalize="off" autocomplete="off" id="${id}" placeholder="${ph}" value="${tgA(g[k]||"")}" oninput="S.tg.${k}=this.value">`;
 return `<b>📸 Questão rápida</b><p class="sub" style="margin:6px 0">Guarde a questão por <b>print</b>, por <b>link</b> (Telegram ou YouTube) ou pelo <b>arquivo na pasta do aparelho</b>; pode usar mais de um. Informe o gabarito e a classificação.</p>
-<div class="row" style="align-items:center"><button class="btn" onclick="tgFile()">📷 ${g.f?"Trocar print":"Anexar print da questão"}</button>${g.f?`<small style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${esc(g.f.name)}</small><button class="btn" onclick="S.tg.f=null;tgRe()">✕</button>`:`<small style="flex:1;color:var(--mut)">o print aparece acima das alternativas</small>`}</div>
+<div class="row" style="align-items:center"><button class="btn" onclick="tgFile()">📷 ${g.f?"Trocar print":"Anexar print da questão"}</button>${g.f?`<small style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${esc(g.f.name)}</small><button class="btn" onclick="S.tg.f=null;tgRe()">✕</button>`:`<small style="flex:1;color:var(--mut)">cole com Ctrl+V ou anexe · o print aparece acima das alternativas</small>`}</div>
 ${I("tgQ","Link da questão (Telegram ou YouTube) · opcional","q")}${I("tgP","Pasta/arquivo no aparelho (ex.: Download/Provas/q12.png) · opcional","p")}${I("tgV","Vídeo do comentário (Telegram ou YouTube) · opcional","v")}
 <select onchange="S.tg.tp=this.value;S.tg.g='';tgRe()">${[["multipla_escolha_5","Múltipla escolha (A–E)"],["multipla_escolha_4","Múltipla escolha (A–D)"],["certo_errado","Certo / Errado"]].map(([v,t])=>`<option value="${v}" ${g.tp==v?"selected":""}>${t}</option>`).join("")}</select>
 <small>Alternativa correta:</small><div class="segs">${tgAlt(g.tp).map(([l,t])=>`<button class="seg ${g.g==l?"on":""}" onclick="S.tg.g='${l}';tgRe()">${t}</button>`).join("")}</div>
@@ -2335,7 +2335,7 @@ g.last=k;g.q="";g.v="";g.p="";g.g="";g.c="";g.f=null;syncDic();touch(1);tgRe();
 if(f)tgStore(k,f).then(()=>{tgRe();gmToast("🖼 Questão e print salvos (nº "+n+")")}).catch(()=>gmToast("Questão salva, mas não consegui salvar o print"));else gmToast("✔ Inserida: questão rápida nº "+n+(/^\?/.test(c.tc||"")?" (tópico novo, pendente no Dicionário)":""))};
 // ---- questão por print dentro da aula (liga à marcação do vídeo)
 function vdQP(){const a=vdA();if(!a)return;V.qpW=vdPlaying();const t=vdT();V.qpt=(t==null||isNaN(t))?0:t;V.qpf=null;V.qpT="multipla_escolha_5";V.qpG="";V.qpC="";vdPause();vdQPDraw()}
-function vdQPDraw(){vdModal(`<h3 style="margin:0 0 6px">📸 Questão por print · ${vdFmt(V.qpt)}</h3><div class="row" style="align-items:center"><button class="btn" onclick="vdQPFile()">📷 ${V.qpf?"Trocar print":"Escolher print"}</button><small style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${V.qpf?esc(V.qpf.name):"obrigatório"}</small></div>
+function vdQPDraw(){vdModal(`<h3 style="margin:0 0 6px">📸 Questão por print · ${vdFmt(V.qpt)}</h3><div class="row" style="align-items:center"><button class="btn" onclick="vdQPFile()">📷 ${V.qpf?"Trocar print":"Escolher print"}</button><small style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${V.qpf?esc(V.qpf.name):"obrigatório · Ctrl+V cola o print"}</small></div>
 <select class="vd-in" onchange="V.qpT=this.value;V.qpG='';vdQPDraw()">${[["multipla_escolha_5","Múltipla escolha (A–E)"],["multipla_escolha_4","Múltipla escolha (A–D)"],["certo_errado","Certo / Errado"]].map(([v,t])=>`<option value="${v}" ${V.qpT==v?"selected":""}>${t}</option>`).join("")}</select>
 <small>Alternativa correta:</small><div class="segs">${tgAlt(V.qpT).map(([l,t])=>`<button class="seg ${V.qpG==l?"on":""}" onclick="V.qpG='${l}';vdQPDraw()">${t}</button>`).join("")}</div>
 <textarea class="vd-in" rows="3" placeholder="Comentário (opcional). O minuto da aula entra automaticamente" oninput="V.qpC=this.value">${esc(V.qpC||"")}</textarea><div class="row"><button class="btn p" onclick="vdQPSave()">Salvar questão</button><button class="btn" onclick="vdQPCancel()">Cancelar</button></div>`)}
@@ -2354,4 +2354,18 @@ tgStore(k,f).then(()=>gmToast("🖼 Questão por print salva e ligada à aula"))
 {const __v2=vVid;vVid=function(){return __v2().replace('<button class="btn" onclick="vdQNTog(this)">','<button class="btn" onclick="vdQP()">📸 Questão por print</button><button class="btn" onclick="vdQNTog(this)">')}}
 // ---- exportar tudo: baixa também o ZIP das imagens
 {const __f3=exF;exF=async function(auto){const r=await __f3.apply(this,arguments);if(auto!==true)setTimeout(async()=>{try{const n=await imgTx("readonly",s=>s.count());if(n>0)imgZipOut()}catch(e){}},1800);return r}}
+
+// ===== v43: colar print com Ctrl+V (Win+Shift+S) em todos os pontos de anexo de imagem =====
+async function pasteSess(f){const k=cur(),q=DB.Q[k];if(!k||!q)return;
+if(q.tg&&!q.tg.img){await tgStore(k,f);render();gmToast("🖼 Print colado e salvo nesta questão");return}
+const b=await imgShrink(f);await imgTx("readwrite",s=>s.put({id:"im"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),blob:b,nome:f.name,mot:0,qk:k,em:new Date().toISOString()}));try{navigator.storage.persist()}catch(e){}gmToast("🖼 Ilustração colada. Aparece no comentário depois de responder");render()}
+let _lc=null;addEventListener("pointerdown",e=>{_lc=e.target},true);
+addEventListener("paste",async e=>{try{const it=[...((e.clipboardData&&e.clipboardData.items)||[])].find(x=>x.kind=="file"&&/^image\//.test(x.type));if(!it)return;const b=it.getAsFile();if(!b)return;
+const f=new File([b],"colado-"+new Date().toISOString().slice(0,19).replace(/[:T]/g,"-")+".png",{type:b.type||"image/png"}),md=document.getElementById("vdmod");
+if(md){if(/Questão por print/.test(md.textContent)){e.preventDefault();V.qpf=f;vdQPDraw();gmToast("📋 Print colado")}return}
+if(S.SS&&!S.SS.fin&&S.tab=="r"&&cur()){e.preventDefault();await pasteSess(f);return}
+const box=document.getElementById("tgc");
+if(box&&box.offsetParent!==null){e.preventDefault();const c=_lc&&_lc.closest?_lc.closest(".card"):null;
+if(c&&c!==box&&/imgPick\(\)/.test(c.innerHTML)){const b2=await imgShrink(f);await imgTx("readwrite",s=>s.put({id:"im"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),blob:b2,nome:f.name,mot:0,em:new Date().toISOString()}));try{navigator.storage.persist()}catch(x){}gmToast("🖼 Imagem colada e salva nos slides");return}
+S.tg.f=f;tgRe();gmToast("📋 Print colado no formulário de questão rápida")}}catch(err){}});
 </script></body></html>

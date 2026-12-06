@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f5f8b"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes">
-<title>Banco de Questões – Dashboard v40</title>
+<title>Banco de Questões – Dashboard v41</title>
 <style>
 :root{--bg:#f3f4f1;--card:#fff;--tx:#1b1f23;--mut:#66707a;--bd:#d9dcd6;--ac:#1f5f8b;--ok:#1e8e4e;--er:#c83a3a;--wn:#d99a12;--okb:#e1f3e8;--erb:#fae4e4}
 @media(prefers-color-scheme:dark){:root{--bg:#121516;--card:#1b2023;--tx:#e8ebea;--mut:#9aa5ad;--bd:#303a40;--ac:#6db3e8;--ok:#4cc585;--er:#ff7b7b;--wn:#f0b429;--okb:#14301f;--erb:#3a1c1c}}
@@ -2069,8 +2069,10 @@ function vdOpen(id,t){vdStop();V.cur=id;V.goto=null;V.cf=null;const a=DB.V[id];i
 function vdBack(){vdStop();V.cur=null;render()}
 function vdList(){const A=Object.values(DB.V||{}).sort((a,b)=>a.em<b.em?1:-1),D=vdTax();
 return `<h2>🎬 Aulas</h2><div class="lgn"><button class="btn p" onclick="vdForm()">＋ Nova aula</button><button class="btn" onclick="vdSearch()">🔎 Buscar</button><button class="btn" onclick="vdExport()">⬇ Marcações p/ IA</button></div>`+(A.map(a=>`<div class="card" onclick="vdOpen('${a.id}')"><b>${vdIc[a.fonte]||"🎬"} ${esc(a.tit)}</b><br><small>${esc((D[a.disc]||{}).n||"sem disciplina")}${a.tema?" › "+esc(((D[a.disc]||{T:{}}).T)[a.tema]||a.tema):""} · ${(a.marks||[]).length} marcação(ões)${a.pos?" · parou em "+vdFmt(a.pos):""}</small></div>`).join("")||`<div class="card"><p>Nenhuma aula ainda. Toque em <b>＋ Nova aula</b> e cole o link do YouTube ou do Telegram, ou cadastre só o título e escolha o vídeo do aparelho depois.</p></div>`)}
-function vdMarksH(){const a=vdA();if(!a)return"";return (a.marks||[]).slice().sort((x,y)=>x.ini-y.ini).map(m=>`<div class="vd-m" style="border-left-color:${VC[m.cor||0]}"><b>${vdFmt(m.ini)}–${vdFmt(m.fim)} · ${esc(m.tit||m.tipo)}</b>${m.sub?` <small>— ${esc(m.sub)}</small>`:""} <small>(${esc(m.tipo)})</small>${m.nota?`<br><small>📝 ${esc(m.nota.slice(0,140))}</small>`:""}<div class="row" style="margin-top:6px"><button class="btn" onclick="vdPlayM('${m.id}')">▶ Trecho</button><button class="btn" onclick="vdMEdit('${m.id}')">✎ Editar</button>${(m.q||[]).length?`<button class="btn" onclick="vdSolve('${m.id}')">🧩 Resolver (${m.q.length})</button>`:""}${(m.leit||[]).map(l=>`<a href="#" class="lgx" onclick="vdOpenLeit('${esc(l.id)}',${l.p});return false">📖 ${esc(((TXT.items[l.id]||{}).titulo||"texto").slice(0,22))} ¶${l.p+1}</a>`).join("")}${(m.tx||[]).length&&!(m.leit||[]).length?`<span class="lgx">📖 ${m.tx.length}</span>`:""}${(m.arts||[]).map(x=>`<a href="#" class="lgx" onclick="lgGo(${JSON.stringify(x).replace(/"/g,"&quot;")});return false">⚖ ${esc(x.n)} ${esc(x.a)}</a>`).join("")}</div></div>`).join("")||`<p class="hint">Sem marcações. Use <b>🔖 Marcar agora</b> (toque no início e de novo no fim) ou selecione falas da legenda.</p>`}
-function vdCuesH(){const C=V.cues||[];if(!C.length)return `<p class="hint" style="padding:8px">Sem legenda. Use 📄 Legenda (.srt/.vtt) ou 📋 Colar transcrição.</p>`;const s=V.sel;return C.map((c,i)=>`<div class="vd-c${s&&i>=s[0]&&i<=s[1]?" on":""}" onclick="vdCue(${i})"><span onclick="event.stopPropagation();vdSeek(${c.a});vdPlay()">${vdFmt(c.a)}</span>${esc(c.t)}</div>`).join("")}
+function vdMarksH(){const a=vdA();if(!a)return"";return (a.marks||[]).slice().sort((x,y)=>x.ini-y.ini).map(m=>`<div class="vd-m" style="border-left-color:${VC[m.cor||0]}"><b>${vdFmt(m.ini)}–${vdFmt(m.fim)} · ${esc(m.tit||m.tipo)}</b>${m.sub?` <small>— ${esc(m.sub)}</small>`:""} <small>(${esc(m.tipo)})</small>${m.nota?`<br><small>📝 ${esc(m.nota.slice(0,m.qn?3000:140))}</small>`:""}<div class="row" style="margin-top:6px"><button class="btn" onclick="vdPlayM('${m.id}')">▶ Trecho</button><button class="btn" onclick="vdMEdit('${m.id}')">✎ Editar</button>${(m.q||[]).length?`<button class="btn" onclick="vdSolve('${m.id}')">🧩 Resolver (${m.q.length})</button>`:""}${(m.leit||[]).map(l=>`<a href="#" class="lgx" onclick="vdOpenLeit('${esc(l.id)}',${l.p});return false">📖 ${esc(((TXT.items[l.id]||{}).titulo||"texto").slice(0,22))} ¶${l.p+1}</a>`).join("")}${(m.tx||[]).length&&!(m.leit||[]).length?`<span class="lgx">📖 ${m.tx.length}</span>`:""}${(m.arts||[]).map(x=>`<a href="#" class="lgx" onclick="lgGo(${JSON.stringify(x).replace(/"/g,"&quot;")});return false">⚖ ${esc(x.n)} ${esc(x.a)}</a>`).join("")}</div></div>`).join("")||`<p class="hint">Sem marcações. Use <b>🔖 Marcar agora</b> (toque no início e de novo no fim) ou selecione falas da legenda.</p>`}
+function vdCuesH(){const C=V.cues||[];if(!C.length)return `<p class="hint" style="padding:8px">Sem legenda. Use 📄 Legenda (.srt/.vtt) ou 📋 Colar transcrição.</p>`;
+const s=V.sel,a=vdA(),by={};((a&&a.marks)||[]).filter(m=>m.qn&&m.nota).forEach(m=>{const k=vdCueAt(m.t!=null?m.t:m.ini);(by[k]=by[k]||[]).push(m)});
+return C.map((c,i)=>`<div class="vd-c${s&&i>=s[0]&&i<=s[1]?" on":""}" onclick="vdCue(${i})"><span onclick="event.stopPropagation();vdSeek(${c.a});vdPlay()">${vdFmt(c.a)}</span>${esc(c.t)}${(by[i]||[]).map(m=>`<div class="vd-qn" onclick="event.stopPropagation();vdQNRead('${m.id}')">📝 ${esc(m.nota)}</div>`).join("")}</div>`).join("")}
 function vdUp(){const m=document.getElementById("vdm"),t=document.getElementById("vdt");if(m)m.innerHTML=vdMarksH();if(t)t.innerHTML=vdCuesH()}
 function vdCue(i){const s=V.sel;V.sel=!s||s[0]!=s[1]?[i,i]:[Math.min(s[0],i),Math.max(s[0],i)];const t=document.getElementById("vdt"),sc=t&&t.scrollTop;vdUp();if(t)t.scrollTop=sc}
 function vdCueMk(){const s=V.sel;if(!s)return alert("Toque numa fala (início) e noutra (fim).");const C=V.cues;vdNew(C[s[0]].a,C[s[1]].b||C[s[1]].a+5,C.slice(s[0],s[1]+1).map(c=>c.t).join(" "));V.sel=null;vdUp()}
@@ -2260,7 +2262,7 @@ if(com&&!$("#vqc").value.trim())$("#vqc").value=com;alert("Detectei "+L.length+"
 // ===== v40: integridade e preservação =====
 const EXTRA={leis:[],cues:[]};
 function h53(s,seed=0){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,c;i<s.length;i++){c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(16)}
-function extraObj(){const q=Object.values(DB.Q);return{leis:EXTRA.leis,cues_video:EXTRA.cues,app_versao:"v40",integridade:{questoes:q.length,resolucoes:DB.R.length,leis:EXTRA.leis.length,cues_video:EXTRA.cues.length,hash:h53(JSON.stringify([q,DB.R]))}}}
+function extraObj(){const q=Object.values(DB.Q);return{leis:EXTRA.leis,cues_video:EXTRA.cues,app_versao:"v41",integridade:{questoes:q.length,resolucoes:DB.R.length,leis:EXTRA.leis.length,cues_video:EXTRA.cues.length,hash:h53(JSON.stringify([q,DB.R]))}}}
 async function refreshExtra(){try{EXTRA.leis=(await lgTx("readonly",s=>s.getAll()))||[]}catch(e){}try{EXTRA.cues=(await vdTx("readonly",s=>s.getAll()))||[]}catch(e){}}
 async function restoreExtra(j){let a=0,b=0;
 for(const n of j.leis||[]){if(!n||!n.codigo)continue;try{if(!(await lgTx("readonly",s=>s.get(n.codigo)))){await lgTx("readwrite",s=>s.put(n));LG.m[n.codigo]=n;delete LG.idx[n.codigo];a++}}catch(e){}}
@@ -2276,4 +2278,30 @@ if(auto!==true)setTimeout(()=>{if(!confirm("O arquivo de backup apareceu nos dow
 {const __z=imgZipOut;imgZipOut=async function(){const r=await __z.apply(this,arguments);DB.meta.imgExp=new Date().toISOString();sv();return r}}
 function extraCard(){const e=DB.meta.imgExp,d=e?diffD(day(e),today()):null;return `<div class="card ${d==null||d>30?"warn":""}"><b>🖼 Imagens</b><p class="sub" style="margin:6px 0">As imagens ficam num armazém separado e <b>não</b> vão no backup JSON. Último ZIP de imagens: ${e?new Date(e).toLocaleDateString("pt-BR")+" ("+d+" dia(s) atrás)":"nunca exportado"}.</p></div>`}
 {const __c=stgCard;stgCard=function(){return __c()+extraCard()}}
+
+// ===== v41: anotação rápida presa à legenda, com pausa para leitura =====
+{const st=document.createElement("style");st.textContent=`.vd-qn{margin:4px 0 6px 34px;padding:8px 10px;border-left:4px solid var(--wn);background:rgba(217,154,18,.13);border-radius:6px;white-space:pre-wrap;font-size:.95em}.vd-qf{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;margin:8px 0}.vd-qf p{margin:6px 0;font-size:1.05em}.vd-qr{font-size:1.2em;line-height:1.6;white-space:pre-wrap;margin:10px 0}`;document.head.appendChild(st)}
+function vdCueAt(t){const C=V.cues||[];let k=-1;C.forEach((c,i)=>{if(c.a<=t+.3)k=i});return k}
+function vdPlaying(){try{const p=V.pl;return p?(p.kind=="local"?!p.el.paused:YT.st==1):false}catch(e){return false}}
+function vdQN(id){const a=vdA();if(!a)return;const m=id?vdM(id):null;let t;
+if(m)t=m.t!=null?m.t:m.ini;else{t=vdT();if(t==null||isNaN(t))return alert("Digite o tempo (m:ss) no campo ao lado ou toque no vídeo para tocar.")}
+if(!m)V.qnWas=vdPlaying();vdPause();V.qn={id:id||null,t};
+const C=V.cues||[],k=vdCueAt(t),cx=k>=0?C[k]:null,pv=k>0?C[k-1]:null,nx=k>=0?C[k+1]:null;
+vdModal(`<h3 style="margin:0 0 6px">📝 Anotação · ${vdFmt(t)}</h3>${cx?`<div class="vd-qf">${pv?`<small class="sub">${esc(pv.t)}</small>`:""}<p><b>${esc(cx.t)}</b></p>${nx?`<small class="sub">${esc(nx.t)}</small>`:""}</div>`:`<small class="sub">Sem legenda neste ponto: a anotação fica presa só ao tempo.</small>`}<textarea id="vqn" rows="6" class="vd-in" placeholder="Sua anotação sobre esta fala…">${esc(m?m.nota:"")}</textarea><div class="row"><button class="btn p" onclick="vdQNSave()">Salvar</button><button class="btn" onclick="vdQNCancel()">Cancelar</button>${m?`<button class="btn" onclick="vdQNDel('${m.id}')">🗑 Apagar</button>`:""}</div>`);
+setTimeout(()=>{const e=$("#vqn");e&&e.focus()},120)}
+function vdQNSave(){const a=vdA(),q=V.qn,txt=(($("#vqn")||{}).value||"").trim();if(!a||!q)return;if(!txt){alert("Escreva a anotação ou toque em Cancelar.");return}
+let m=q.id?vdM(q.id):null;
+if(m)m.nota=txt;else{const C=V.cues||[],k=vdCueAt(q.t),cx=k>=0?C[k]:null;m={id:"m"+Date.now().toString(36),ini:cx?cx.a:q.t,fim:cx?Math.max(cx.b||0,cx.a+3):q.t+10,tit:"📝 anotação",tipo:"conceito",cor:0,nota:txt,q:[],tx:[],arts:[],leg:cx?cx.t:"",qn:1,t:q.t};a.marks.push(m);ev("anotacao_video",a.id)}
+touch(1);vdClose();vdUp();V.qn=null;if(V.qnWas)vdPlay();V.qnWas=0}
+function vdQNCancel(){vdClose();V.qn=null;if(V.qnWas)vdPlay();V.qnWas=0}
+function vdQNDel(id){if(!confirm("Apagar esta anotação?"))return;const a=vdA();a.marks=a.marks.filter(x=>x.id!=id);touch(1);vdClose();vdUp();V.qn=null;if(V.qnWas)vdPlay();V.qnWas=0}
+function vdQNRead(id,auto){const m=typeof id=="string"?vdM(id):id;if(!m)return;if(!auto)V.qnWas=vdPlaying();vdPause();const k=vdCueAt(m.t!=null?m.t:m.ini),C=V.cues||[];
+vdModal(`<h3 style="margin:0 0 6px">📝 ${vdFmt(m.t!=null?m.t:m.ini)}</h3>${(m.leg||(k>=0&&C[k]))?`<div class="vd-qf"><p><b>${esc(m.leg||C[k].t)}</b></p></div>`:""}<div class="vd-qr">${esc(m.nota)}</div><div class="row"><button class="btn p" onclick="vdQNGo()">▶ Continuar</button><button class="btn" onclick="vdClose();vdQN('${m.id}')">✎ Editar</button></div>`)}
+function vdQNGo(){vdClose();if(V.qnWas)vdPlay();V.qnWas=0}
+function vdQNTog(b){DB.cfg.qnPause=DB.cfg.qnPause===0?1:0;sv();b.textContent=DB.cfg.qnPause===0?"▶ Não pausa nas anotações":"⏸ Pausa nas anotações"}
+setInterval(()=>{try{const a=vdA();if(S.tab!="v"||!a||!V.pl||document.getElementById("vdmod"))return;const t=vdT();if(t==null||isNaN(t))return;const L=V.qnL;V.qnL=t;
+if(L==null||t<=L||t-L>2.5||DB.cfg.qnPause===0)return;const C=V.cues||[];
+const m=(a.marks||[]).find(x=>{if(!x.qn||!x.nota)return false;const k=vdCueAt(x.t),tr=k>=0?C[k].a:x.t;return tr>L&&tr<=t});
+if(m){V.qnWas=1;vdQNRead(m,1)}}catch(e){}},400);
+{const __v=vVid;vVid=function(){return __v().replace('<small id="vdmk" class="sub"></small>','<small id="vdmk" class="sub"></small><div class="row" style="margin-top:6px"><button class="btn p" style="flex:1" onclick="vdQN()">📝 Anotar aqui (pausa o vídeo)</button><button class="btn" onclick="vdQNTog(this)">'+(DB.cfg.qnPause===0?"▶ Não pausa nas anotações":"⏸ Pausa nas anotações")+'</button></div>')}}
 </script></body></html>

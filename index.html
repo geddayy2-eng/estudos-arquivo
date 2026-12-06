@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f5f8b"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes">
-<title>Banco de Questões – Dashboard v41</title>
+<title>Banco de Questões – Dashboard v42</title>
 <style>
 :root{--bg:#f3f4f1;--card:#fff;--tx:#1b1f23;--mut:#66707a;--bd:#d9dcd6;--ac:#1f5f8b;--ok:#1e8e4e;--er:#c83a3a;--wn:#d99a12;--okb:#e1f3e8;--erb:#fae4e4}
 @media(prefers-color-scheme:dark){:root{--bg:#121516;--card:#1b2023;--tx:#e8ebea;--mut:#9aa5ad;--bd:#303a40;--ac:#6db3e8;--ok:#4cc585;--er:#ff7b7b;--wn:#f0b429;--okb:#14301f;--erb:#3a1c1c}}
@@ -1461,7 +1461,7 @@ const vFlash=()=>`<h2>Flashcards</h2><div id="fcm">${fcIn()}</div>`;
 // ===== v17: inserção de questões do Telegram (link + gabarito + disciplina + tópico) =====
 S.tg={q:"",v:"",tp:"multipla_escolha_5",g:"",d:"",t:"",last:null};
 const tgAlt=tp=>tp=="certo_errado"?[["C","Certo"],["E","Errado"]]:"ABCDE".slice(0,tp=="multipla_escolha_4"?4:5).split("").map(l=>[l,l]);
-const tgOk=u=>/^(https?:\/\/(t|telegram)\.me\/|tg:\/\/)/i.test(u),tgA=o=>esc(o).replace(/"/g,"&quot;");
+const tgOk=u=>/^(https?:\/\/((t|telegram)\.me|(www\.|m\.)?youtube\.com|youtu\.be)\/|tg:\/\/)/i.test(u),tgA=o=>esc(o).replace(/"/g,"&quot;");
 function tgTopics(){const v=nz(S.tg.d),D=(DB.dic&&DB.dic.D)||{},T=(DB.dic&&DB.dic.T)||{},c=Object.keys(D).find(k=>nz(D[k].n)==v||(D[k].al||[]).some(a=>nz(a)==v));return c?Object.values(T).filter(x=>x.d==c).map(x=>x.n):[]}
 function tgIn(){const g=S.tg;return `<b>✈️ Questão do Telegram</b><p class="sub" style="margin:6px 0">A questão fica no Telegram. Aqui você guarda o link, o gabarito e a classificação. Na sessão de estudo, abra o link, resolva lá, volte e marque a alternativa.</p>
 <input type="text" inputmode="url" autocapitalize="off" autocomplete="off" id="tgQ" placeholder="Link da questão no Telegram" value="${tgA(g.q)}" oninput="S.tg.q=this.value">
@@ -1487,8 +1487,8 @@ function tgUndo(){const k=S.tg.last,q=DB.Q[k];if(!q)return;if(DB.R.some(r=>r.k==
 {const __vL4=vL;vL=function(){const h=__vL4(),i=h.indexOf("<b>➕ Colar questões</b>");if(i<0)return h;const j=h.indexOf("</div></div>",i);if(j<0)return h;const e=j+12;return h.slice(0,e)+`<div class="card" id="tgc">${tgIn()}</div>`+h.slice(e)}}
 // na sessão de estudo: botão para abrir o Telegram (e, depois de responder, o vídeo do comentário)
 {const __r6=render;render=function(){__r6();try{if(S.SS&&!S.SS.fin&&S.tab=="r"){const q=DB.Q[cur()];if(q&&q.tg){const w=$("#wrap"),bt=(u,t,p)=>`<a class="btn ${p?"p":""}" href="${tgA(u)}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">${t}</a>`;
- if(w&&!w.querySelector(".tgb"))w.insertAdjacentHTML("afterbegin",`<div class="tgb" style="margin-bottom:10px">${bt(q.tg.q,"✈️ Abrir questão no Telegram",1)}<small style="display:block;text-align:center;margin-top:4px;color:var(--mut)">Resolva lá, volte e marque a alternativa abaixo.</small></div>`);
- const fb=$("#fb");if(fb&&q.tg.v&&!fb.querySelector(".tgv"))fb.insertAdjacentHTML("beforeend",`<div class="tgv" style="margin-top:10px">${bt(q.tg.v,"▶ Comentário em vídeo (Telegram)",0)}</div>`)}}}catch(e){}}}
+ if(w&&!w.querySelector(".tgb"))w.insertAdjacentHTML("afterbegin",`<div class="tgb" style="margin-bottom:10px">${tgOpenBtn(q,bt)}<small style="display:block;text-align:center;margin-top:4px;color:var(--mut)">${tgHint(q)}</small></div>`);
+ const fb=$("#fb");if(fb&&q.tg.v&&!fb.querySelector(".tgv"))fb.insertAdjacentHTML("beforeend",`<div class="tgv" style="margin-top:10px">${bt(q.tg.v,/youtu/i.test(q.tg.v)?"▶ Comentário em vídeo (YouTube)":"▶ Comentário em vídeo (Telegram)",0)}</div>`)}}}catch(e){}}}
 
 // ===== v19: Musculatura do Conhecimento (só acerto sem consulta soma) + print da questão do Telegram (ver no app ou abrir no Telegram) =====
 {const sty=document.createElement("style");sty.textContent=`.msc{flex:none;width:92px;border:2px solid transparent;border-radius:14px;background:var(--card);padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center;font:inherit}
@@ -2262,7 +2262,7 @@ if(com&&!$("#vqc").value.trim())$("#vqc").value=com;alert("Detectei "+L.length+"
 // ===== v40: integridade e preservação =====
 const EXTRA={leis:[],cues:[]};
 function h53(s,seed=0){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,c;i<s.length;i++){c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(16)}
-function extraObj(){const q=Object.values(DB.Q);return{leis:EXTRA.leis,cues_video:EXTRA.cues,app_versao:"v41",integridade:{questoes:q.length,resolucoes:DB.R.length,leis:EXTRA.leis.length,cues_video:EXTRA.cues.length,hash:h53(JSON.stringify([q,DB.R]))}}}
+function extraObj(){const q=Object.values(DB.Q);return{leis:EXTRA.leis,cues_video:EXTRA.cues,app_versao:"v42",integridade:{questoes:q.length,resolucoes:DB.R.length,leis:EXTRA.leis.length,cues_video:EXTRA.cues.length,hash:h53(JSON.stringify([q,DB.R]))}}}
 async function refreshExtra(){try{EXTRA.leis=(await lgTx("readonly",s=>s.getAll()))||[]}catch(e){}try{EXTRA.cues=(await vdTx("readonly",s=>s.getAll()))||[]}catch(e){}}
 async function restoreExtra(j){let a=0,b=0;
 for(const n of j.leis||[]){if(!n||!n.codigo)continue;try{if(!(await lgTx("readonly",s=>s.get(n.codigo)))){await lgTx("readwrite",s=>s.put(n));LG.m[n.codigo]=n;delete LG.idx[n.codigo];a++}}catch(e){}}
@@ -2287,9 +2287,9 @@ function vdQN(id){const a=vdA();if(!a)return;const m=id?vdM(id):null;let t;
 if(m)t=m.t!=null?m.t:m.ini;else{t=vdT();if(t==null||isNaN(t))return alert("Digite o tempo (m:ss) no campo ao lado ou toque no vídeo para tocar.")}
 if(!m)V.qnWas=vdPlaying();vdPause();V.qn={id:id||null,t};
 const C=V.cues||[],k=vdCueAt(t),cx=k>=0?C[k]:null,pv=k>0?C[k-1]:null,nx=k>=0?C[k+1]:null;
-vdModal(`<h3 style="margin:0 0 6px">📝 Anotação · ${vdFmt(t)}</h3>${cx?`<div class="vd-qf">${pv?`<small class="sub">${esc(pv.t)}</small>`:""}<p><b>${esc(cx.t)}</b></p>${nx?`<small class="sub">${esc(nx.t)}</small>`:""}</div>`:`<small class="sub">Sem legenda neste ponto: a anotação fica presa só ao tempo.</small>`}<textarea id="vqn" rows="6" class="vd-in" placeholder="Sua anotação sobre esta fala…">${esc(m?m.nota:"")}</textarea><div class="row"><button class="btn p" onclick="vdQNSave()">Salvar</button><button class="btn" onclick="vdQNCancel()">Cancelar</button>${m?`<button class="btn" onclick="vdQNDel('${m.id}')">🗑 Apagar</button>`:""}</div>`);
-setTimeout(()=>{const e=$("#vqn");e&&e.focus()},120)}
-function vdQNSave(){const a=vdA(),q=V.qn,txt=(($("#vqn")||{}).value||"").trim();if(!a||!q)return;if(!txt){alert("Escreva a anotação ou toque em Cancelar.");return}
+vdModal(`<h3 style="margin:0 0 6px">📝 Anotação · ${vdFmt(t)}</h3>${cx?`<div class="vd-qf">${pv?`<small class="sub">${esc(pv.t)}</small>`:""}<p><b>${esc(cx.t)}</b></p>${nx?`<small class="sub">${esc(nx.t)}</small>`:""}</div>`:`<small class="sub">Sem legenda neste ponto: a anotação fica presa só ao tempo.</small>`}<textarea id="vqnote" rows="6" class="vd-in" placeholder="Sua anotação sobre esta fala…">${esc(m?m.nota:"")}</textarea><div class="row"><button class="btn p" onclick="vdQNSave()">Salvar</button><button class="btn" onclick="vdQNCancel()">Cancelar</button>${m?`<button class="btn" onclick="vdQNDel('${m.id}')">🗑 Apagar</button>`:""}</div>`);
+setTimeout(()=>{const e=$("#vqnote");e&&e.focus()},120)}
+function vdQNSave(){const a=vdA(),q=V.qn,txt=(($("#vqnote")||{}).value||"").trim();if(!a||!q)return;if(!txt){alert("Escreva a anotação ou toque em Cancelar.");return}
 let m=q.id?vdM(q.id):null;
 if(m)m.nota=txt;else{const C=V.cues||[],k=vdCueAt(q.t),cx=k>=0?C[k]:null;m={id:"m"+Date.now().toString(36),ini:cx?cx.a:q.t,fim:cx?Math.max(cx.b||0,cx.a+3):q.t+10,tit:"📝 anotação",tipo:"conceito",cor:0,nota:txt,q:[],tx:[],arts:[],leg:cx?cx.t:"",qn:1,t:q.t};a.marks.push(m);ev("anotacao_video",a.id)}
 touch(1);vdClose();vdUp();V.qn=null;if(V.qnWas)vdPlay();V.qnWas=0}
@@ -2304,4 +2304,54 @@ if(L==null||t<=L||t-L>2.5||DB.cfg.qnPause===0)return;const C=V.cues||[];
 const m=(a.marks||[]).find(x=>{if(!x.qn||!x.nota)return false;const k=vdCueAt(x.t),tr=k>=0?C[k].a:x.t;return tr>L&&tr<=t});
 if(m){V.qnWas=1;vdQNRead(m,1)}}catch(e){}},400);
 {const __v=vVid;vVid=function(){return __v().replace('<small id="vdmk" class="sub"></small>','<small id="vdmk" class="sub"></small><div class="row" style="margin-top:6px"><button class="btn p" style="flex:1" onclick="vdQN()">📝 Anotar aqui (pausa o vídeo)</button><button class="btn" onclick="vdQNTog(this)">'+(DB.cfg.qnPause===0?"▶ Não pausa nas anotações":"⏸ Pausa nas anotações")+'</button></div>')}}
+
+// ===== v42: questão rápida (print, Telegram, YouTube, pasta do aparelho) e questão por print na aula =====
+if(S.tgApp===undefined)S.tgApp=true;
+function tgOpenBtn(q,bt){const t=q.tg||{},yt=/youtu/i.test(t.q||"");let h=t.q?bt(t.q,yt?"▶ Abrir questão no YouTube":"✈️ Abrir questão no Telegram",1):"";
+if(t.p)h+=`<div class="vd-qf">📁 <b>${esc(t.p)}</b><br><button class="btn" data-p="${tgA(t.p)}" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.dataset.p);gmToast('Caminho copiado')">Copiar caminho</button></div>`;return h}
+function tgHint(q){const t=q.tg||{};return t.q?"Resolva lá, volte e marque a alternativa abaixo.":"Marque a alternativa abaixo."}
+tgIn=function(){const g=S.tg,I=(id,ph,k)=>`<input type="text" inputmode="url" autocapitalize="off" autocomplete="off" id="${id}" placeholder="${ph}" value="${tgA(g[k]||"")}" oninput="S.tg.${k}=this.value">`;
+return `<b>📸 Questão rápida</b><p class="sub" style="margin:6px 0">Guarde a questão por <b>print</b>, por <b>link</b> (Telegram ou YouTube) ou pelo <b>arquivo na pasta do aparelho</b>; pode usar mais de um. Informe o gabarito e a classificação.</p>
+<div class="row" style="align-items:center"><button class="btn" onclick="tgFile()">📷 ${g.f?"Trocar print":"Anexar print da questão"}</button>${g.f?`<small style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${esc(g.f.name)}</small><button class="btn" onclick="S.tg.f=null;tgRe()">✕</button>`:`<small style="flex:1;color:var(--mut)">o print aparece acima das alternativas</small>`}</div>
+${I("tgQ","Link da questão (Telegram ou YouTube) · opcional","q")}${I("tgP","Pasta/arquivo no aparelho (ex.: Download/Provas/q12.png) · opcional","p")}${I("tgV","Vídeo do comentário (Telegram ou YouTube) · opcional","v")}
+<select onchange="S.tg.tp=this.value;S.tg.g='';tgRe()">${[["multipla_escolha_5","Múltipla escolha (A–E)"],["multipla_escolha_4","Múltipla escolha (A–D)"],["certo_errado","Certo / Errado"]].map(([v,t])=>`<option value="${v}" ${g.tp==v?"selected":""}>${t}</option>`).join("")}</select>
+<small>Alternativa correta:</small><div class="segs">${tgAlt(g.tp).map(([l,t])=>`<button class="seg ${g.g==l?"on":""}" onclick="S.tg.g='${l}';tgRe()">${t}</button>`).join("")}</div>
+<input type="text" id="tgD" list="tgDl" placeholder="Disciplina" value="${tgA(g.d||"")}" oninput="S.tg.d=this.value;tgDl()"><datalist id="tgDl">${Object.values((DB.dic&&DB.dic.D)||{}).filter(d=>!d.legado).map(d=>`<option value="${tgA(d.n)}">`).join("")}</datalist>
+<input type="text" id="tgT" list="tgTl" placeholder="Tópico (tema)" value="${tgA(g.t||"")}" oninput="S.tg.t=this.value"><datalist id="tgTl">${tgTopics().map(n=>`<option value="${tgA(n)}">`).join("")}</datalist>
+<textarea id="tgC" rows="2" class="vd-in" placeholder="Comentário (opcional)" oninput="S.tg.c=this.value">${esc(g.c||"")}</textarea>
+<div class="row"><button class="btn p" onclick="tgAdd()">Inserir questão</button>${g.last&&DB.Q[g.last]?`<button class="btn" onclick="tgUndo()">Desfazer última (nº ${DB.Q[g.last].numero})</button>`:""}</div>`};
+tgAdd=function(){const g=S.tg,l=(g.q||"").trim(),v=(g.v||"").trim(),p=(g.p||"").trim(),d=(g.d||"").trim(),t=(g.t||"").trim(),f=g.f;
+if(!l&&!p&&!f){alert("Anexe o print, cole um link (Telegram ou YouTube) ou informe o arquivo da pasta do aparelho.");return}
+if(l&&!tgOk(l)){alert("O link da questão precisa ser do Telegram (https://t.me/…) ou do YouTube.");return}
+if(v&&!tgOk(v)){alert("O link do vídeo precisa ser do Telegram ou do YouTube.");return}
+if(!g.g){alert("Marque a alternativa correta.");return}
+if(!d||!t){alert("Informe a disciplina e o tópico.");return}
+if(l){const dup=Object.values(DB.Q).find(q=>q.tg&&q.tg.q==l);if(dup){alert("Esta questão já foi inserida (nº "+dup.numero+").");return}}
+const pid="rapidas";if(!DB.P[pid])DB.P[pid]={id:pid,titulo:"Questões rápidas (print e links)",orgao:"",banca:"Rápida",cargo:"Rápida",ano:new Date().getFullYear(),nivel:"",fonte:{tipo:"rapida",titulo:"Questões rápidas"},textos:{}};
+const n=1+Math.max(0,...Object.values(DB.Q).filter(q=>q.prova_id==pid).map(q=>q.numero)),c=classify(d,t),al={};tgAlt(g.tp).forEach(([k,x])=>al[k]=g.tp=="certo_errado"?x:"Alternativa "+k);
+const en=f?"🖼 Questão em imagem. O print aparece acima das alternativas.":l?(/youtu/i.test(l)?"▶ Esta questão está em vídeo no YouTube. Toque em “Abrir questão no YouTube”, resolva e volte para marcar a alternativa.":"✈️ Esta questão está no Telegram. Toque em “Abrir questão no Telegram”, resolva lá, volte e marque a alternativa."):"📁 Questão no arquivo do aparelho: "+p,k=pid+"|"+n;
+DB.Q[k]={disciplina_cod:c.dc,disciplina:c.dn,tema_cod:c.tc,tema:c.tn,subtema:null,tipo_questao:g.tp,enunciado:en,texto_apoio_conteudo:null,alternativas:al,gabarito:g.g,comentario:(g.c||"").trim(),base_legal:null,banca:"Rápida",orgao:null,cargo:null,ano:null,nivel:null,anulada:false,arts:[],arts_src:"tg",tg:{q:l||null,v:v||null,p:p||null},key:k,prova_id:pid,numero:n,adicionada_em:new Date().toISOString()};
+g.last=k;g.q="";g.v="";g.p="";g.g="";g.c="";g.f=null;syncDic();touch(1);tgRe();
+if(f)tgStore(k,f).then(()=>{tgRe();gmToast("🖼 Questão e print salvos (nº "+n+")")}).catch(()=>gmToast("Questão salva, mas não consegui salvar o print"));else gmToast("✔ Inserida: questão rápida nº "+n+(/^\?/.test(c.tc||"")?" (tópico novo, pendente no Dicionário)":""))};
+// ---- questão por print dentro da aula (liga à marcação do vídeo)
+function vdQP(){const a=vdA();if(!a)return;V.qpW=vdPlaying();const t=vdT();V.qpt=(t==null||isNaN(t))?0:t;V.qpf=null;V.qpT="multipla_escolha_5";V.qpG="";V.qpC="";vdPause();vdQPDraw()}
+function vdQPDraw(){vdModal(`<h3 style="margin:0 0 6px">📸 Questão por print · ${vdFmt(V.qpt)}</h3><div class="row" style="align-items:center"><button class="btn" onclick="vdQPFile()">📷 ${V.qpf?"Trocar print":"Escolher print"}</button><small style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${V.qpf?esc(V.qpf.name):"obrigatório"}</small></div>
+<select class="vd-in" onchange="V.qpT=this.value;V.qpG='';vdQPDraw()">${[["multipla_escolha_5","Múltipla escolha (A–E)"],["multipla_escolha_4","Múltipla escolha (A–D)"],["certo_errado","Certo / Errado"]].map(([v,t])=>`<option value="${v}" ${V.qpT==v?"selected":""}>${t}</option>`).join("")}</select>
+<small>Alternativa correta:</small><div class="segs">${tgAlt(V.qpT).map(([l,t])=>`<button class="seg ${V.qpG==l?"on":""}" onclick="V.qpG='${l}';vdQPDraw()">${t}</button>`).join("")}</div>
+<textarea class="vd-in" rows="3" placeholder="Comentário (opcional). O minuto da aula entra automaticamente" oninput="V.qpC=this.value">${esc(V.qpC||"")}</textarea><div class="row"><button class="btn p" onclick="vdQPSave()">Salvar questão</button><button class="btn" onclick="vdQPCancel()">Cancelar</button></div>`)}
+function vdQPFile(){const i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=()=>{if(i.files[0]){V.qpf=i.files[0];vdQPDraw()}};i.click()}
+function vdQPCancel(){vdClose();V.qpf=null;if(V.qpW)vdPlay();V.qpW=0}
+function vdQPSave(){const a=vdA();if(!a)return;if(!V.qpf)return alert("Escolha o print da questão.");if(!V.qpG)return alert("Marque a alternativa correta.");
+const t=V.qpt,D=vdTax(),dn=(D[a.disc]||{}).n||"",tn=((D[a.disc]||{T:{}}).T)[a.tema]||"";a.marks=a.marks||[];
+let m=a.marks.filter(x=>x.ini<=t+1&&t<=x.fim+1).sort((x,y)=>Math.abs(x.ini-t)-Math.abs(y.ini-t))[0];
+if(!m){m={id:"m"+Date.now().toString(36),ini:Math.max(0,Math.floor(t)),fim:Math.floor(t)+90,tit:"📸 questão",tipo:"conceito",cor:0,nota:"",q:[],tx:[],arts:[],leg:""};a.marks.push(m)}
+const pid="aula-"+a.id;if(!DB.P[pid])DB.P[pid]={id:pid,titulo:"Questões da aula: "+a.tit,orgao:"",banca:"Aula",cargo:"Aula",ano:new Date().getFullYear(),nivel:"",fonte:{tipo:"manual",titulo:"Questões da aula: "+a.tit},textos:{}};
+const n=1+Math.max(0,...Object.values(DB.Q).filter(q=>q.prova_id==pid).map(q=>q.numero)),k=pid+"|"+n,al={};tgAlt(V.qpT).forEach(([l,x])=>al[l]=V.qpT=="certo_errado"?x:"Alternativa "+l);
+const vl=a.link?(vdYid(a.link)?a.link+(a.link.includes("?")?"&":"?")+"t="+Math.floor(t):a.link):null,cm=[(V.qpC||"").trim(),"🎬 Comentário na videoaula “"+a.tit+"” a partir de "+vdFmt(t)+"."].filter(Boolean).join("\n\n");
+DB.Q[k]={disciplina_cod:a.disc||"?",disciplina:dn,tema_cod:a.tema||"?",tema:tn,subtema:m.tit||null,tipo_questao:V.qpT,enunciado:"🖼 Questão em imagem (aula). O print aparece acima das alternativas.",texto_apoio_conteudo:null,alternativas:al,gabarito:V.qpG,comentario:cm,base_legal:null,banca:"Aula",orgao:null,cargo:null,ano:new Date().getFullYear(),nivel:null,anulada:false,arts:[],arts_src:"tg",tg:{q:null,v:vl,p:null},referencia:"Aula: "+a.tit+" ("+vdFmt(t)+")",aula:{id:a.id,mid:m.id,t:Math.floor(t)},key:k,prova_id:pid,numero:n,adicionada_em:new Date().toISOString()};
+(m.q=m.q||[]).includes(k)||m.q.push(k);try{syncDic()}catch(e){}touch(1);ev("questao_de_aula",k);const f=V.qpf;V.qpf=null;vdClose();vdUp();
+tgStore(k,f).then(()=>gmToast("🖼 Questão por print salva e ligada à aula")).catch(()=>gmToast("Questão salva, mas o print falhou: anexe de novo ao resolvê-la"));if(V.qpW)vdPlay();V.qpW=0}
+{const __v2=vVid;vVid=function(){return __v2().replace('<button class="btn" onclick="vdQNTog(this)">','<button class="btn" onclick="vdQP()">📸 Questão por print</button><button class="btn" onclick="vdQNTog(this)">')}}
+// ---- exportar tudo: baixa também o ZIP das imagens
+{const __f3=exF;exF=async function(auto){const r=await __f3.apply(this,arguments);if(auto!==true)setTimeout(async()=>{try{const n=await imgTx("readonly",s=>s.count());if(n>0)imgZipOut()}catch(e){}},1800);return r}}
 </script></body></html>

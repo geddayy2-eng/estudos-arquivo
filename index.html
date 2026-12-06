@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f5f8b"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes">
-<title>Banco de Questões – Dashboard v44</title>
+<title>Banco de Questões – Dashboard v45</title>
 <style>
 :root{--bg:#f3f4f1;--card:#fff;--tx:#1b1f23;--mut:#66707a;--bd:#d9dcd6;--ac:#1f5f8b;--ok:#1e8e4e;--er:#c83a3a;--wn:#d99a12;--okb:#e1f3e8;--erb:#fae4e4}
 @media(prefers-color-scheme:dark){:root{--bg:#121516;--card:#1b2023;--tx:#e8ebea;--mut:#9aa5ad;--bd:#303a40;--ac:#6db3e8;--ok:#4cc585;--er:#ff7b7b;--wn:#f0b429;--okb:#14301f;--erb:#3a1c1c}}
@@ -2262,7 +2262,7 @@ if(com&&!$("#vqc").value.trim())$("#vqc").value=com;alert("Detectei "+L.length+"
 // ===== v40: integridade e preservação =====
 const EXTRA={leis:[],cues:[]};
 function h53(s,seed=0){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,c;i<s.length;i++){c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(16)}
-function extraObj(){const q=Object.values(DB.Q);return{leis:EXTRA.leis,cues_video:EXTRA.cues,app_versao:"v44",integridade:{questoes:q.length,resolucoes:DB.R.length,leis:EXTRA.leis.length,cues_video:EXTRA.cues.length,hash:h53(JSON.stringify([q,DB.R]))}}}
+function extraObj(){const q=Object.values(DB.Q);return{leis:EXTRA.leis,cues_video:EXTRA.cues,app_versao:"v45",integridade:{questoes:q.length,resolucoes:DB.R.length,leis:EXTRA.leis.length,cues_video:EXTRA.cues.length,hash:h53(JSON.stringify([q,DB.R]))}}}
 async function refreshExtra(){try{EXTRA.leis=(await lgTx("readonly",s=>s.getAll()))||[]}catch(e){}try{EXTRA.cues=(await vdTx("readonly",s=>s.getAll()))||[]}catch(e){}}
 async function restoreExtra(j){let a=0,b=0;
 for(const n of j.leis||[]){if(!n||!n.codigo)continue;try{if(!(await lgTx("readonly",s=>s.get(n.codigo)))){await lgTx("readwrite",s=>s.put(n));LG.m[n.codigo]=n;delete LG.idx[n.codigo];a++}}catch(e){}}
@@ -2353,7 +2353,8 @@ DB.Q[k]={disciplina_cod:a.disc||"?",disciplina:dn,tema_cod:a.tema||"?",tema:tn,s
 tgStore(k,f).then(()=>gmToast("🖼 Questão por print salva e ligada à aula")).catch(()=>gmToast("Questão salva, mas o print falhou: anexe de novo ao resolvê-la"));if(V.qpW)vdPlay();V.qpW=0}
 {const __v2=vVid;vVid=function(){return __v2().replace('<button class="btn" onclick="vdQNTog(this)">','<button class="btn" onclick="vdQP()">📸 Questão por print</button><button class="btn" onclick="vdQNTog(this)">')}}
 // ---- exportar tudo: baixa também o ZIP das imagens
-{const __f3=exF;exF=async function(auto){const r=await __f3.apply(this,arguments);if(auto!==true)setTimeout(async()=>{try{const n=await imgTx("readonly",s=>s.count());if(n>0)imgZipOut()}catch(e){}},1800);return r}}
+{const __f3=exF;exF=async function(auto){const r=await __f3.apply(this,arguments);if(auto!==true)setTimeout(async()=>{try{const n=await imgTx("readonly",s=>s.count());if(n>0)imgExp()}catch(e){}},1800);return r}}
+{const __q3=exQ;exQ=async function(){const r=await __q3.apply(this,arguments);setTimeout(async()=>{try{const n=await imgTx("readonly",s=>s.count());if(n>0)imgExp()}catch(e){}},1800);return r}}
 
 // ===== v43: colar print com Ctrl+V (Win+Shift+S) em todos os pontos de anexo de imagem =====
 async function pasteSess(f){const k=cur(),q=DB.Q[k];if(!k||!q)return;

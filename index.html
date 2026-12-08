@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f5f8b"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes">
-<title>Banco de Questões – Dashboard v45</title>
+<title>Banco de Questões – Dashboard v46</title>
 <style>
 :root{--bg:#f3f4f1;--card:#fff;--tx:#1b1f23;--mut:#66707a;--bd:#d9dcd6;--ac:#1f5f8b;--ok:#1e8e4e;--er:#c83a3a;--wn:#d99a12;--okb:#e1f3e8;--erb:#fae4e4}
 @media(prefers-color-scheme:dark){:root{--bg:#121516;--card:#1b2023;--tx:#e8ebea;--mut:#9aa5ad;--bd:#303a40;--ac:#6db3e8;--ok:#4cc585;--er:#ff7b7b;--wn:#f0b429;--okb:#14301f;--erb:#3a1c1c}}
@@ -1098,7 +1098,7 @@ function snDraw(){
  let h="",lt="";
  [...G.keys()].sort((a,b)=>a.localeCompare(b,"pt")).forEach(g=>{const o=G.get(g),l=/[a-z]/.test(g[0])?g[0].toUpperCase():"#";
   if(l!=lt){lt=l;h+=`<div class="snh">${l}</div>`}
-  h+=`<div class="snk">${esc(o.k)} <small>${o.L.length}</small></div>`+o.L.sort((a,b)=>a.at<b.at?-1:1).map(x=>`<div class="snl ${x.rev?"rv":""}"><input type="checkbox" ${x.rev?"checked":""} onchange="snTog('${x.id}')" aria-label="Revisada"><span class="t">${esc(x.s)}<span class="m">${dm(day(x.at))}${x.t?" · "+esc(x.t):""}${x.rev&&x.rv?" · ✔ revisada em "+dm(day(x.rv)):""}</span></span><button onclick="snEdit('${x.id}')" aria-label="Editar">✏️</button><button onclick="snDel('${x.id}')" aria-label="Apagar">🗑</button></div>`).join("")});
+  h+=`<div class="snk">${esc(o.k)} <small>${o.L.length}</small></div>`+o.L.sort((a,b)=>a.at<b.at?-1:1).map(x=>`<div class="snl ${x.rev?"rv":""}"><input type="checkbox" ${x.rev?"checked":""} onchange="snTog('${x.id}')" aria-label="Revisada"><span class="t">${x.tp?`<b>${esc(gvTpLbl(x.tp))}</b> `:""}${esc(x.s)}<span class="m">${dm(day(x.at))}${x.t?" · "+esc(x.t):""}${x.banca?" · "+esc(x.banca)+(x.ano?" "+x.ano:""):""}${x.tags&&x.tags.length?" · #"+x.tags.map(esc).join(" #"):""}${x.rev&&x.rv?" · ✔ revisada em "+dm(day(x.rv)):""}</span></span><button onclick="snEdit('${x.id}')" aria-label="Editar">✏️</button><button onclick="snDel('${x.id}')" aria-label="Apagar">🗑</button></div>`).join("")});
  $("#snL").innerHTML=h||`<p class="hint">${L.length?"Nada nesse filtro.":"Nenhuma sentença ainda. Salve a primeira acima."}</p>`}
 // botão ao lado da Caneta e da Nota, cartões na Biblioteca e em Hoje
 {const __rs=render;render=function(){__rs();try{const pr=$("#penrow");if(pr&&pr.style.display=="flex"&&!pr.querySelector(".snb")){const b=`<button class="pbtn snb" onclick="snOpen(1)">📚 Sentença</button>`;pr.children.length>1?pr.children[1].insertAdjacentHTML("afterend",b):pr.insertAdjacentHTML("beforeend",b)}}catch(e){}}}
@@ -2262,7 +2262,7 @@ if(com&&!$("#vqc").value.trim())$("#vqc").value=com;alert("Detectei "+L.length+"
 // ===== v40: integridade e preservação =====
 const EXTRA={leis:[],cues:[]};
 function h53(s,seed=0){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,c;i<s.length;i++){c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(16)}
-function extraObj(){const q=Object.values(DB.Q);return{leis:EXTRA.leis,cues_video:EXTRA.cues,app_versao:"v45",integridade:{questoes:q.length,resolucoes:DB.R.length,leis:EXTRA.leis.length,cues_video:EXTRA.cues.length,hash:h53(JSON.stringify([q,DB.R]))}}}
+function extraObj(){const q=Object.values(DB.Q);return{leis:EXTRA.leis,cues_video:EXTRA.cues,app_versao:"v46",integridade:{questoes:q.length,resolucoes:DB.R.length,leis:EXTRA.leis.length,cues_video:EXTRA.cues.length,hash:h53(JSON.stringify([q,DB.R]))}}}
 async function refreshExtra(){try{EXTRA.leis=(await lgTx("readonly",s=>s.getAll()))||[]}catch(e){}try{EXTRA.cues=(await vdTx("readonly",s=>s.getAll()))||[]}catch(e){}}
 async function restoreExtra(j){let a=0,b=0;
 for(const n of j.leis||[]){if(!n||!n.codigo)continue;try{if(!(await lgTx("readonly",s=>s.get(n.codigo)))){await lgTx("readwrite",s=>s.put(n));LG.m[n.codigo]=n;delete LG.idx[n.codigo];a++}}catch(e){}}
@@ -2388,4 +2388,48 @@ async function pbxRead(ctx){try{for(const i of await navigator.clipboard.read())
 {const __r=render;render=function(){__r();try{
 const a=document.querySelector(".tgx");if(a&&!a.nextElementSibling?.classList?.contains("pbx")&&/tgPick\(/.test(a.innerHTML)&&!document.querySelector(".pbx[onpaste*=sess]"))a.insertAdjacentHTML("afterend",PBX("sess"));
 const s=document.querySelector('[onclick="imgPick()"]'),sr=s&&s.parentElement;if(sr&&!document.querySelector(".pbx[onpaste*=\\'sl\\']"))sr.insertAdjacentHTML("afterend",PBX("sl"))}catch(e){}}}
+
+// ===== v46: captura rápida de sentenças (seleção/cópia/caneta -> tipo = 1 toque) =====
+const GV_TP=[["tese","🎯","Tese da banca"],["pegadinha","⚠️","Pegadinha"],["conceito","📘","Conceito"],["excecao","↪","Exceção"],["juris","⚖","Jurisprudência"],["raciocinio","🧠","Raciocínio"]],GV_TG0=["banca inovou","cai muito","contraria doutrina","literalidade da lei","prazo/número","exceção à regra","jurisprudência recente","pegadinha de redação"],GV={t:"",at:0,x:null,h:null,ed:0,alt:0};
+const gvTpLbl=t=>{const o=GV_TP.find(x=>x[0]==t);return o?o[1]+" "+o[2]:""};
+{const st=document.createElement("style");st.textContent=`#gvfab{position:fixed;right:12px;bottom:84px;z-index:60;display:none;padding:13px 18px;border-radius:999px;background:var(--ac);color:#fff;font-weight:700;border:0;box-shadow:0 4px 14px rgba(0,0,0,.35)}#gvfab.on{display:block}.gvc{display:inline-block;padding:8px 12px;margin:3px;border:1px solid var(--bd);border-radius:999px;background:var(--bg);color:inherit}.gvc.on{background:var(--ac);color:#fff;border-color:var(--ac)}.gvt{display:inline-block;width:calc(50% - 8px);margin:4px;padding:15px 6px;border-radius:12px;border:1px solid var(--ac);background:var(--bg);color:inherit;font-weight:700}`;document.head.appendChild(st)}
+const gvSel=()=>{const s=getSelection();if(!s||s.isCollapsed||!s.anchorNode)return"";const n=s.anchorNode.nodeType==1?s.anchorNode:s.anchorNode.parentElement;if(!n||n.closest("input,textarea,[contenteditable],#gvov"))return"";return s.toString().replace(/\s+/g," ").trim()};
+function gvFab(on){let b=document.getElementById("gvfab");if(!b){document.body.insertAdjacentHTML("beforeend",'<button id="gvfab" onpointerdown="event.preventDefault()" onclick="gvOpen()">💡 Guardar</button>');b=document.getElementById("gvfab")}b.classList.toggle("on",!!on);clearTimeout(GV.h);if(on)GV.h=setTimeout(()=>gvFab(0),20000)}
+const gvCap=(t,src)=>{if(t&&t.length>=6){GV.t=t;GV.at=Date.now();GV.src=src||"toque";gvFab(1)}};
+document.addEventListener("selectionchange",()=>{const t=gvSel();if(t)gvCap(t,"selecao")});
+document.addEventListener("copy",()=>{gvCap(gvSel(),"copia")});
+// caneta (S Pen): botão da caneta pressionado durante o toque -> abre a captura com o trecho selecionado
+let _pb=0;addEventListener("pointerdown",e=>{if(e.pointerType=="pen"&&((e.buttons&2)||e.button==2))_pb=Date.now()},true);
+addEventListener("pointermove",e=>{if(e.pointerType=="pen"&&(e.buttons&2))_pb=Date.now()},true);
+addEventListener("pointerup",e=>{if(e.pointerType=="pen"&&_pb&&Date.now()-_pb<2000){_pb=0;setTimeout(()=>{const t=gvSel();if(t.length>=4)gvOpen(t,"caneta")},80)}},true);
+addEventListener("contextmenu",e=>{if(Date.now()-_pb<2000)e.preventDefault()},true);
+const gvTags=()=>{const u=DB.cfg.gvUse||{};return(DB.cfg.gvTags||GV_TG0).slice().sort((a,b)=>(u[b]||0)-(u[a]||0))};
+function gvNames(x){const D=vdTax(),q=x.q?DB.Q[x.q]:null,d=D[x.disc]||{};return{dn:d.n||(q&&q.disciplina)||"",tn:(d.T||{})[x.tema]||(q&&q.tema)||""}}
+function gvOpen(t,src){t=(t||GV.t||gvSel()||"").trim();if(!t){gmToast("Selecione ou copie um trecho primeiro");return}
+const q=(S.SS&&!S.SS.fin&&S.tab=="r"&&cur())?DB.Q[cur()]:null,x={s:t.slice(0,1500),q:q?q.key:null,src:src||GV.src||"toque",tags:[],disc:q?(q.disciplina_cod||""):"",tema:q?(q.tema_cod||""):""};
+if(!q&&S.tab=="t"&&S.rd){x.tx=S.rd.id;x.tt=(TXT.items[S.rd.id]||{}).titulo||""}
+GV.x=x;GV.ed=0;GV.alt=0;GV.t="";gvFab(0);gvDraw()}
+function gvClose(){const e=document.getElementById("gvov");e&&e.remove();GV.x=null}
+function gvDraw(){const x=GV.x;if(!x)return;const q=x.q?DB.Q[x.q]:null,{dn,tn}=gvNames(x),D=vdTax(),tg=gvTags();
+const ctx=q?`${esc(dn)} › ${esc(tn)}${q.subtema?" › "+esc(q.subtema):""} · ${esc(q.banca||"")} ${q.ano||""} · nº ${q.numero}`:`${esc(dn||"Sem classificação")}${tn?" › "+esc(tn):""}${x.tt?" · "+esc(x.tt):""}`;
+const sel=GV.alt?`<select class="vd-in" onchange="GV.x.disc=this.value;GV.x.tema='';gvDraw()"><option value="">Disciplina…</option>${Object.entries(D).map(([c,d])=>`<option value="${tgA(c)}" ${x.disc==c?"selected":""}>${esc(d.n)}</option>`).join("")}</select><select class="vd-in" onchange="GV.x.tema=this.value;gvDraw()"><option value="">Tema…</option>${Object.entries((D[x.disc]||{}).T||{}).map(([c,n])=>`<option value="${tgA(c)}" ${x.tema==c?"selected":""}>${esc(n)}</option>`).join("")}</select>`:"";
+let o=document.getElementById("gvov");if(o)o.remove();
+document.body.insertAdjacentHTML("beforeend",`<div class="ov" id="gvov" onclick="gvClose()"><div class="gr" style="max-height:92vh;overflow:auto" onclick="event.stopPropagation()"><div class="row" style="justify-content:space-between;margin:0"><b>💡 Guardar sentença</b><button class="btn" onclick="gvClose()">✕</button></div>
+${GV.ed?`<textarea id="gvS" rows="5" class="vd-in">${esc(x.s)}</textarea>`:`<div class="vd-qf" style="max-height:8em;overflow:auto">${esc(x.s)}</div>`}
+<div class="row"><button class="btn" onclick="gvEd()">${GV.ed?"✔ pronto":"✎ ajustar trecho"}</button></div>
+<small class="sub">${ctx} · <a href="#" onclick="GV.alt=!GV.alt;gvDraw();return false">${GV.alt?"ok":"alterar"}</a></small>${sel}
+<div style="margin:8px 0 2px"><small>Tags (opcional)</small><br>${tg.map((t,i)=>`<span class="gvc ${x.tags.includes(t)?"on":""}" onclick="gvTag(${i})">${esc(t)}</span>`).join("")}<span class="gvc" onclick="gvNewTag()">＋ nova</span></div>
+<small><b>Toque no tipo para salvar:</b></small><div>${GV_TP.map(([k,i,n])=>`<button class="gvt" onclick="gvSave('${k}')">${i} ${n}</button>`).join("")}</div></div></div>`)}
+function gvEd(){const e=document.getElementById("gvS");if(GV.ed&&e)GV.x.s=e.value;GV.ed=GV.ed?0:1;gvDraw()}
+function gvTag(i){const t=gvTags()[i],a=GV.x.tags,k=a.indexOf(t);k<0?a.push(t):a.splice(k,1);gvDraw()}
+function gvNewTag(){const t=(prompt("Nova tag (curta):")||"").trim().slice(0,40);if(!t)return;const a=DB.cfg.gvTags=DB.cfg.gvTags||GV_TG0.slice();if(!a.includes(t))a.push(t);if(!GV.x.tags.includes(t))GV.x.tags.push(t);sv();gvDraw()}
+function gvSave(tp){const x=GV.x;if(!x)return;let s=x.s.trim();const e=document.getElementById("gvS");if(GV.ed&&e)s=e.value.trim();if(!s)return;
+const q=x.q?DB.Q[x.q]:null,{dn,tn}=gvNames(x),k=(q&&(q.subtema||q.tema))||tn||dn||x.tt||"Geral",L=SN();
+if(L.some(y=>nz(y.k)+"|"+nz(y.s)==nz(k)+"|"+nz(s))){gmToast("Essa sentença já estava guardada");gvClose();return}
+const it={id:"s"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),k,s,at:new Date().toISOString(),rev:0,rv:null,tp,tags:x.tags.slice(),origem:x.src,v:"v46",disc_cod:x.disc||"",disc:dn,tema_cod:x.tema||"",t:tn||null};
+if(q)Object.assign(it,{q:q.key,t:q.tema,sub:q.subtema||null,banca:q.banca||null,prova:q.prova_id,num:q.numero,ano:q.ano||null,orgao:q.orgao||null,cargo:q.cargo||null,arts:q.arts||[]});
+if(x.tx){it.tx=x.tx;it.tt=x.tt}
+L.push(it);const u=DB.cfg.gvUse=DB.cfg.gvUse||{};it.tags.forEach(t=>u[t]=(u[t]||0)+1);touch(1);try{ev("sentenca_rapida",it.id)}catch(e){}gvClose();gvToast(it)}
+function gvToast(it){const o=document.getElementById("gvtoast");o&&o.remove();document.body.insertAdjacentHTML("beforeend",`<div id="gvtoast" style="position:fixed;left:12px;right:12px;bottom:84px;z-index:70;background:#222;color:#fff;padding:10px 14px;border-radius:12px;display:flex;gap:10px;align-items:center"><span style="flex:1">💡 Guardada · ${esc(gvTpLbl(it.tp))}</span><button class="btn" onclick="gvUndo('${it.id}')">Desfazer</button></div>`);setTimeout(()=>{const e=document.getElementById("gvtoast");e&&e.remove()},5000)}
+function gvUndo(id){DB.sent=SN().filter(y=>y.id!=id);touch(1);const e=document.getElementById("gvtoast");e&&e.remove()}
 </script></body></html>

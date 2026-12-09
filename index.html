@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f5f8b"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes">
-<title>Banco de Questões – Dashboard v46</title>
+<title>Banco de Questões – Dashboard v47</title>
 <style>
 :root{--bg:#f3f4f1;--card:#fff;--tx:#1b1f23;--mut:#66707a;--bd:#d9dcd6;--ac:#1f5f8b;--ok:#1e8e4e;--er:#c83a3a;--wn:#d99a12;--okb:#e1f3e8;--erb:#fae4e4}
 @media(prefers-color-scheme:dark){:root{--bg:#121516;--card:#1b2023;--tx:#e8ebea;--mut:#9aa5ad;--bd:#303a40;--ac:#6db3e8;--ok:#4cc585;--er:#ff7b7b;--wn:#f0b429;--okb:#14301f;--erb:#3a1c1c}}
@@ -129,7 +129,7 @@ mark.mk[data-n]::after{content:" ❓" attr(data-n);font-size:.65em;color:var(--m
 <header><div id="hd"></div><div class="bar"><i id="pb"></i></div><div id="penrow"></div></header>
 <main id="m"></main>
 <div id="selbar"></div>
-<nav><button data-t="h" onclick="tab('h')">🏠<br>Hoje</button><button data-t="r" onclick="tab('r')">📝<br>Resolver</button><button data-t="t" onclick="tab('t')">📖<br>Leitura</button><button data-t="d" onclick="tab('d')">📊<br>Desempenho</button><button data-t="c" onclick="tab('c')">🔗<br>Corrente</button><button data-t="m" onclick="tab('m')">🗺️<br>Mapa</button><button data-t="l" onclick="tab('l')">📚<br>Biblioteca</button></nav>
+<nav><button data-t="h" onclick="tab('h')">🏠<br>Hoje</button><button data-t="r" onclick="tab('r')">📝<br>Resolver</button><button data-t="t" onclick="tab('t')">📖<br>Leitura</button><button data-t="d" onclick="tab('d')">📊<br>Desempenho</button><button data-t="c" onclick="tab('c')">🔗<br>Corrente</button><button data-t="m" onclick="tab('m')">🗺️<br>Mapa</button><button data-t="l" onclick="tab('l')">📚<br>Biblioteca</button><button data-t="lv" onclick="tab('lv')">📘<br>Livros</button></nav>
 <input type="file" id="imp" accept=".json,application/json" multiple hidden>
 <input type="file" id="axIn" accept="image/*,audio/*,video/*" hidden>
 <script>
@@ -369,7 +369,7 @@ const meta=DB.cfg.meta,n=cmap()[today()]||0,sv=!!(S.SS&&!S.SS.fin&&S.tab=="r");
 let tm="";if(sv){const k=cur(),a=S.SS.ans[k];tm=`<span id="tm">⏱ ${mmss(a?a.t:S.SS.acc[k]||0)}</span>`}
 $("#hd").innerHTML=`<span>Hoje ${n}/${meta}${n>=meta?" 🔗":""}${S.SS&&sv?" · sessão "+(S.SS.i+1)+"/"+S.SS.ids.length:""}</span>${tm}`;
 $("#pb").style.width=Math.min(100,n/meta*100)+"%";
-$("#m").innerHTML=({h:vH,r:vR,t:vT,d:vD,c:vC,l:vL,m:vM})[S.tab]()+(S.grid&&sv?gridv():"")+ovs();try{apLoad()}catch(e){}try{rtAfter()}catch(e){}
+$("#m").innerHTML=({h:vH,r:vR,t:vT,d:vD,c:vC,l:vL,m:vM,lv:vLV})[S.tab]()+(S.grid&&sv?gridv():"")+ovs();try{apLoad()}catch(e){}try{rtAfter()}catch(e){}
 const pr=$("#penrow");pr.style.display=sv?"flex":"none";
 if(sv){pr.innerHTML=`<button class="pbtn ${S.pen?"on":""}" onclick="togPen()">✏️ ${S.pen?"Concluir":"Caneta"}</button><button class="pbtn" onclick="addPit()">🗒 Nota</button>`+(S.pen?COL.map((c,k)=>`<button class="${S.tool==k?"on":""}" style="${S.tool==k?"":"color:"+c[0]}" onclick="S.tool=${k};render()">${k<2?"●":"▮"}</button>`).join("")+`<button class="${S.tool==3?"on":""}" onclick="S.tool=3;render()">⌫</button><button onclick="undo()">↩</button><button onclick="clr()">🗑</button><label><input type="checkbox" ${S.finger?"checked":""} onchange="S.finger=this.checked?1:0;render()"> dedo</label>`:"");setupCv()}else pr.innerHTML=""}
 function empty(){return `<h2>Banco vazio</h2><div class="card"><p>Importe os arquivos <b>_dados.json</b> das provas ou um <b>banco consolidado</b> na aba Biblioteca para começar.</p><button class="btn p" onclick="tab('l')">Ir para a Biblioteca</button></div>`}
@@ -410,7 +410,7 @@ h+=`<div class="row">${a?"":`<button class="btn" onclick="skipQ()">⏭ Pular</bu
 return h+`<div class="nv"><button onclick="go(-1)" ${s.i?"":"disabled"}>← Voltar</button><button onclick="S.grid=1;render()">☰ ${s.i+1}/${s.ids.length}</button><button onclick="go(1)">${s.i<s.ids.length-1?"Avançar →":"Concluir ✔"}</button></div>`}
 function gridv(){const s=S.SS;return `<div class="ov" onclick="S.grid=0;render()"><div class="gr" onclick="event.stopPropagation()"><b>Questões da sessão</b><div class="gg">${s.ids.map((k,i)=>{const a=s.ans[k];return `<button class="${a?(a.ok?"ok":"er"):(s.sk&&s.sk[k]?"sk":"")} ${i==s.i?"cur":""}" onclick="jump(${i})">${i+1}</button>`}).join("")}</div><button class="btn" onclick="S.grid=0;endSes()">Encerrar sessão</button></div></div>`}
 function vFin(){const s=S.SS,r=s.ids.map(k=>s.ans[k]).filter(Boolean),ok=r.filter(x=>x.ok).length,t=r.reduce((z,x)=>z+x.t,0),er=s.ids.map((k,i)=>[k,i]).filter(([k])=>s.ans[k]&&!s.ans[k].ok);
-return `<h2>Sessão concluída</h2><div class="card"><p style="margin:0">Respondidas: <b>${r.length}</b> de ${s.ids.length} · Acertos: <b>${ok}</b> · Erros: <b>${r.length-ok}</b>${r.length?" ("+pct(ok,r.length)+"%)":""}<br>${s.sk&&Object.keys(s.sk).filter(k=>!s.ans[k]).length?"Puladas: <b>"+Object.keys(s.sk).filter(k=>!s.ans[k]).length+"</b><br>":""}Tempo de estudo na sessão: <b>${fmtT(t)}</b></p></div>${er.length?`<div class="card"><b>Para rever</b><div class="gg">${er.map(([k,i])=>`<button class="er" onclick="jump(${i})">${i+1}</button>`).join("")}</div></div>`:""}${S.ret?'<button class="btn p" onclick="backToText()" style="margin-bottom:8px;width:100%">↩ Voltar ao texto</button>':""}<button class="pri" onclick="S.SS=null;render()">Nova sessão</button><button class="btn w" onclick="jump(0)">Rever a sessão desde a primeira</button>`}
+return `<h2>Sessão concluída</h2><div class="card"><p style="margin:0">Respondidas: <b>${r.length}</b> de ${s.ids.length} · Acertos: <b>${ok}</b> · Erros: <b>${r.length-ok}</b>${r.length?" ("+pct(ok,r.length)+"%)":""}<br>${s.sk&&Object.keys(s.sk).filter(k=>!s.ans[k]).length?"Puladas: <b>"+Object.keys(s.sk).filter(k=>!s.ans[k]).length+"</b><br>":""}Tempo de estudo na sessão: <b>${fmtT(t)}</b></p></div>${er.length?`<div class="card"><b>Para rever</b><div class="gg">${er.map(([k,i])=>`<button class="er" onclick="jump(${i})">${i+1}</button>`).join("")}</div></div>`:""}${S.retL?'<button class="btn p" onclick="lvBack()" style="margin-bottom:8px;width:100%">↩ Voltar ao livro</button>':""}${lvQBar()}${S.ret?'<button class="btn p" onclick="backToText()" style="margin-bottom:8px;width:100%">↩ Voltar ao texto</button>':""}<button class="pri" onclick="S.SS=null;render()">Nova sessão</button><button class="btn w" onclick="jump(0)">Rever a sessão desde a primeira</button>`}
 // ---------- caneta (S Pen)
 const COL=[["#e5322d",.007],["#2f5fd0",.007],["rgba(255,208,0,.45)",.03]];
 const nt=()=>DB.N[cur()]??={s:[]};
@@ -2262,7 +2262,7 @@ if(com&&!$("#vqc").value.trim())$("#vqc").value=com;alert("Detectei "+L.length+"
 // ===== v40: integridade e preservação =====
 const EXTRA={leis:[],cues:[]};
 function h53(s,seed=0){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,c;i<s.length;i++){c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(16)}
-function extraObj(){const q=Object.values(DB.Q);return{leis:EXTRA.leis,cues_video:EXTRA.cues,app_versao:"v46",integridade:{questoes:q.length,resolucoes:DB.R.length,leis:EXTRA.leis.length,cues_video:EXTRA.cues.length,hash:h53(JSON.stringify([q,DB.R]))}}}
+function extraObj(){const q=Object.values(DB.Q);return{leis:EXTRA.leis,cues_video:EXTRA.cues,livros_vinculos:DB.LV||[],livros_progresso:DB.LVP||{},app_versao:"v47",integridade:{questoes:q.length,resolucoes:DB.R.length,leis:EXTRA.leis.length,cues_video:EXTRA.cues.length,hash:h53(JSON.stringify([q,DB.R]))}}}
 async function refreshExtra(){try{EXTRA.leis=(await lgTx("readonly",s=>s.getAll()))||[]}catch(e){}try{EXTRA.cues=(await vdTx("readonly",s=>s.getAll()))||[]}catch(e){}}
 async function restoreExtra(j){let a=0,b=0;
 for(const n of j.leis||[]){if(!n||!n.codigo)continue;try{if(!(await lgTx("readonly",s=>s.get(n.codigo)))){await lgTx("readwrite",s=>s.put(n));LG.m[n.codigo]=n;delete LG.idx[n.codigo];a++}}catch(e){}}
@@ -2407,7 +2407,7 @@ const gvTags=()=>{const u=DB.cfg.gvUse||{};return(DB.cfg.gvTags||GV_TG0).slice()
 function gvNames(x){const D=vdTax(),q=x.q?DB.Q[x.q]:null,d=D[x.disc]||{};return{dn:d.n||(q&&q.disciplina)||"",tn:(d.T||{})[x.tema]||(q&&q.tema)||""}}
 function gvOpen(t,src){t=(t||GV.t||gvSel()||"").trim();if(!t){gmToast("Selecione ou copie um trecho primeiro");return}
 const q=(S.SS&&!S.SS.fin&&S.tab=="r"&&cur())?DB.Q[cur()]:null,x={s:t.slice(0,1500),q:q?q.key:null,src:src||GV.src||"toque",tags:[],disc:q?(q.disciplina_cod||""):"",tema:q?(q.tema_cod||""):""};
-if(!q&&S.tab=="t"&&S.rd){x.tx=S.rd.id;x.tt=(TXT.items[S.rd.id]||{}).titulo||""}
+if(!q&&S.tab=="lv"&&LV.cur){x.tt=(LVB&&LVB.titulo||"Livro")+" · p."+LV.p;x.liv=LV.cur;x.pg=LV.p}if(!q&&S.tab=="t"&&S.rd){x.tx=S.rd.id;x.tt=(TXT.items[S.rd.id]||{}).titulo||""}
 GV.x=x;GV.ed=0;GV.alt=0;GV.t="";gvFab(0);gvDraw()}
 function gvClose(){const e=document.getElementById("gvov");e&&e.remove();GV.x=null}
 function gvDraw(){const x=GV.x;if(!x)return;const q=x.q?DB.Q[x.q]:null,{dn,tn}=gvNames(x),D=vdTax(),tg=gvTags();
@@ -2428,8 +2428,92 @@ const q=x.q?DB.Q[x.q]:null,{dn,tn}=gvNames(x),k=(q&&(q.subtema||q.tema))||tn||dn
 if(L.some(y=>nz(y.k)+"|"+nz(y.s)==nz(k)+"|"+nz(s))){gmToast("Essa sentença já estava guardada");gvClose();return}
 const it={id:"s"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),k,s,at:new Date().toISOString(),rev:0,rv:null,tp,tags:x.tags.slice(),origem:x.src,v:"v46",disc_cod:x.disc||"",disc:dn,tema_cod:x.tema||"",t:tn||null};
 if(q)Object.assign(it,{q:q.key,t:q.tema,sub:q.subtema||null,banca:q.banca||null,prova:q.prova_id,num:q.numero,ano:q.ano||null,orgao:q.orgao||null,cargo:q.cargo||null,arts:q.arts||[]});
-if(x.tx){it.tx=x.tx;it.tt=x.tt}
+if(x.tx){it.tx=x.tx;it.tt=x.tt}if(x.liv){it.liv=x.liv;it.pg=x.pg;it.tt=x.tt}
 L.push(it);const u=DB.cfg.gvUse=DB.cfg.gvUse||{};it.tags.forEach(t=>u[t]=(u[t]||0)+1);touch(1);try{ev("sentenca_rapida",it.id)}catch(e){}gvClose();gvToast(it)}
 function gvToast(it){const o=document.getElementById("gvtoast");o&&o.remove();document.body.insertAdjacentHTML("beforeend",`<div id="gvtoast" style="position:fixed;left:12px;right:12px;bottom:84px;z-index:70;background:#222;color:#fff;padding:10px 14px;border-radius:12px;display:flex;gap:10px;align-items:center"><span style="flex:1">💡 Guardada · ${esc(gvTpLbl(it.tp))}</span><button class="btn" onclick="gvUndo('${it.id}')">Desfazer</button></div>`);setTimeout(()=>{const e=document.getElementById("gvtoast");e&&e.remove()},5000)}
 function gvUndo(id){DB.sent=SN().filter(y=>y.id!=id);touch(1);const e=document.getElementById("gvtoast");e&&e.remove()}
+
+// ===== v47: página "Livros" (conteúdo separado do backup; vínculos dentro do backup) =====
+DB.LV=DB.LV||[];DB.LVP=DB.LVP||{};
+const LV={cur:null,p:1,hl:null,sel:null,fromQ:null,rec:[],pk:null},LVMETA={};let LVB=null;
+const LVL=()=>DB.LV||(DB.LV=[]),lvN=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+{const st=document.createElement("style");st.textContent=`.lvtxt{line-height:1.7;padding:4px 2px}.lvtxt p{margin:0 0 .9em}.lvm{background:rgba(255,200,0,.38);border-radius:3px;cursor:pointer}.lvm.hl{outline:2px solid var(--ac)}#lvbar{position:fixed;left:12px;bottom:84px;z-index:60;display:none;gap:8px}#lvbar.on{display:flex}#lvbar button{padding:13px 16px;border-radius:999px;border:0;background:var(--ac);color:#fff;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.35)}`;document.head.appendChild(st)}
+// --- armazém próprio (IndexedDB "bancoq_liv"): meta + conteúdo
+let _lvd;const lvIdb=()=>_lvd||(_lvd=new Promise((res,rej)=>{const r=indexedDB.open("bancoq_liv",1);r.onupgradeneeded=()=>{r.result.createObjectStore("liv",{keyPath:"id"});r.result.createObjectStore("meta",{keyPath:"id"})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+async function lvGet(st,id){const d=await lvIdb();return new Promise((res,rej)=>{const r=d.transaction(st).objectStore(st)[id==null?"getAll":"get"](id);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function lvMetaLoad(){try{(await lvGet("meta")).forEach(m=>LVMETA[m.id]=m);if(S.tab=="lv")render()}catch(e){}}
+async function lvLoad(id){const r=await lvGet("liv",id),m=LVMETA[id];if(!r||!m)throw new Error("livro ausente");const idx={};r.pages.forEach((p,i)=>idx[p.n]=i);LVB={id,titulo:m.titulo,autor:m.autor,pages:r.pages,idx,full:""}}
+// --- importar / exportar / remover
+function lvImp(){const i=document.createElement("input");i.type="file";i.accept=".json,application/json";i.onchange=()=>{if(i.files[0])lvImpFile(i.files[0])};i.click()}
+async function lvImpFile(f){try{const j=JSON.parse((await f.text()).replace(/^\uFEFF/,"")),d=j.document||{},Pg=Array.isArray(j.pages)?j.pages:null;
+if(!Pg||!Pg.length){alert("Não encontrei a lista \"pages\" neste JSON. O formato esperado é o do conversor (document + pages).");return}
+let id=String(d.document_id||slug(d.title||f.name)||"livro-"+Date.now().toString(36));const titulo=String(d.title||f.name.replace(/\.json$/i,"")),tot=Number(d.total_pages)||Pg.length,sim=Object.values(LVMETA).find(m=>m.id!=id&&lvN(m.titulo)==lvN(titulo)&&m.total==tot);
+if(sim&&confirm("Parece ser o mesmo livro já cadastrado: \""+sim.titulo+"\" (código diferente).\nReaproveitar os vínculos e o progresso dele?\n\nOK = sim, é o mesmo | Cancelar = tratar como livro novo"))id=sim.id;
+else if(LVMETA[id]&&!confirm("Este livro já está cadastrado. Substituir o texto? (os vínculos são mantidos)"))return;
+const pages=Pg.map((p,i)=>({n:Number(p.page_number)||i+1,t:String(p.text||"")})).sort((a,b)=>a.n-b.n),meta={id,titulo,autor:String(d.author||""),arquivo:String(d.source_file||f.name),total:tot,paginas:pages.length,em:new Date().toISOString()},db=await lvIdb();
+await new Promise((res,rej)=>{const t=db.transaction(["liv","meta"],"readwrite");t.objectStore("liv").put({id,pages});t.objectStore("meta").put(meta);t.oncomplete=res;t.onerror=()=>rej(t.error)});
+try{navigator.storage.persist()}catch(e){}LVMETA[id]=meta;if(LVB&&LVB.id==id)LVB=null;render();gmToast("📘 Livro importado: "+titulo+" ("+pages.length+" páginas)")}catch(e){alert("Não consegui importar: "+e.message)}}
+async function lvExp(id){try{const r=await lvGet("liv",id),m=LVMETA[id];if(!r||!m)return;const o={schema_version:"1.0",tipo:"livro",document:{document_id:id,title:m.titulo,author:m.autor,source_file:m.arquivo,format:"pdf",total_pages:m.total,extracted_pages:r.pages.length},exportado_por:"app v47",exportado_em:new Date().toISOString(),pages:r.pages.map(p=>({page_number:p.n,text:p.t,char_count:p.t.length}))},a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:"application/json"}));a.download="livro_"+slug(m.titulo)+"_"+today()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e4)}catch(e){alert("Não consegui exportar o livro.")}}
+async function lvDel(id){const m=LVMETA[id];if(!m||!confirm("Remover \""+m.titulo+"\" deste aparelho?\nOs vínculos com questões continuam no backup e voltam a funcionar se você importar o livro de novo. Exporte o livro antes se não tiver o arquivo."))return;const db=await lvIdb();await new Promise((res,rej)=>{const t=db.transaction(["liv","meta"],"readwrite");t.objectStore("liv").delete(id);t.objectStore("meta").delete(id);t.oncomplete=res;t.onerror=()=>rej(t.error)});delete LVMETA[id];if(LV.cur==id)LV.cur=null;LVB=null;render()}
+// --- formatação do texto do PDF em parágrafos
+function lvParas(t){const L=String(t||"").replace(/\r/g,"").replace(/\u00ad\s*\n/g,"").split("\n").map(x=>x.trim()).filter(Boolean),P=[];let c="";
+for(const l of L){if(!c){c=l;continue}const fim=/[.!?:”"»)\]]$/.test(c),novo=/^[A-ZÁÉÍÓÚÂÊÔÃÕÇ–“"(\d]/.test(l),curto=c.length<48&&!/[,;]$/.test(c)&&!/^\d+$/.test(c);
+if(novo&&(fim||curto)){P.push(c);c=l}else c+=(/-$/.test(c)&&/^[a-zà-ú]/.test(l)?"":" ")+l}
+if(c)P.push(c);return P}
+function lvPageHtml(b,n){const pg=b.pages[b.idx[n]],paras=lvParas(pg.t),full=paras.join("");b.full=full;
+const marks=[],lost=[];LVL().filter(l=>l.liv==b.id&&l.p==n).forEach(l=>{let a=l.a,e=l.b;const ok=(a!=null&&full.slice(a,e).replace(/\s+/g," ").trim().slice(0,600)==l.trecho);if(!ok){const i=full.indexOf(l.trecho);if(i<0){lost.push(l);return}a=i;e=i+l.trecho.length}marks.push({id:l.id,a,b:e})});
+let off=0;const h=paras.map(t=>{const e=off+t.length;let cuts=[off,e];marks.forEach(m=>{if(m.b>off&&m.a<e)cuts.push(Math.max(m.a,off),Math.min(m.b,e))});cuts=[...new Set(cuts)].sort((x,y)=>x-y);let s="";for(let i=0;i<cuts.length-1;i++){const x=cuts[i],y=cuts[i+1],g=t.slice(x-off,y-off),m=marks.find(m=>m.a<=x&&m.b>=y);s+=m?`<mark class="lvm ${m.id==LV.hl?"hl":""}" data-l="${m.id}" onclick="lvCard('${m.id}')">${esc(g)}</mark>`:esc(g)}off=e;return`<p>${s}</p>`}).join("");
+return h+(lost.length?`<div class="vd-qf"><small>⚠ ${lost.length} vínculo(s) desta página sem posição: ${lost.map(l=>`<a href="#" onclick="lvCard('${l.id}');return false">ver</a>`).join(" ")}</small></div>`:"")}
+// --- telas
+function lvList(){const M=Object.values(LVMETA).sort((a,b)=>a.titulo<b.titulo?-1:1),orf=new Set(LVL().filter(l=>!LVMETA[l.liv]).map(l=>l.liv)).size;
+return`<h2>📘 Livros</h2><div class="card"><p class="sub">Os livros ficam só neste aparelho e <b>não entram</b> no Exportar tudo. Os vínculos com questões entram. Importe o JSON convertido (com a lista <b>pages</b>); exporte cada livro à parte.</p><button class="btn p" onclick="lvImp()">⬆ Importar livro (.json)</button></div>
+${M.map(m=>{const pr=DB.LVP[m.id],nl=LVL().filter(l=>l.liv==m.id).length;return`<div class="card"><b>${esc(m.titulo)}</b><br><small class="sub">${esc(m.autor)} · ${m.paginas} páginas${pr?" · parou na p."+pr.p+" ("+Math.round(pr.p/m.total*100)+"%)":""} · ${nl} vínculo(s)</small><div class="row"><button class="btn p" onclick="lvOpen('${m.id}',${pr?pr.p:1})">${pr?"Continuar":"Abrir"}</button><button class="btn" onclick="lvExp('${m.id}')">⬇ Exportar</button><button class="btn" onclick="lvDel('${m.id}')">🗑</button></div></div>`}).join("")||`<p class="sub">Nenhum livro importado ainda.</p>`}
+${orf?`<div class="card"><small>⚠ Há vínculos de ${orf} livro(s) que não estão neste aparelho. Importe o arquivo do livro para reativá-los.</small></div>`:""}`}
+function vLV(){if(!S.lvInit){S.lvInit=1;lvMetaLoad()}if(!LV.cur)return lvList();
+if(!LVB||LVB.id!=LV.cur){lvLoad(LV.cur).then(()=>render()).catch(()=>{LV.cur=null;alert("Livro não encontrado neste aparelho. Importe o arquivo na página Livros.");render()});return`<p class="sub">Carregando livro…</p>`}
+const b=LVB,i=b.idx[LV.p]!=null?b.idx[LV.p]:0,n=b.pages[i].n,fs=S.lvFs||18,tot=LVMETA[b.id].total;LV.p=n;
+return`<div class="retb" style="flex-wrap:wrap">${LV.fromQ&&S.SS?`<button class="btn p" onclick="LV.fromQ=null;S.tab='r';render()">↩ Voltar à questão</button>`:""}<button class="btn" onclick="LV.cur=null;LV.fromQ=null;render();scrollTo(0,0)">← Livros</button><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(b.titulo)}</b></div>
+<div class="row" style="align-items:center"><button class="btn" onclick="lvStep(-1)">◀</button><input type="number" id="lvpg" value="${n}" style="width:5.5em" onchange="lvGoP(this.value)"><small>/ ${tot}</small><button class="btn" onclick="lvStep(1)">▶</button><button class="btn" onclick="S.lvS=!S.lvS;render()">🔍</button><button class="btn" onclick="S.lvFs=Math.max(13,${fs}-2);render()">A−</button><button class="btn" onclick="S.lvFs=Math.min(30,${fs}+2);render()">A+</button><button class="btn ${S.lvRaw?"p":""}" onclick="S.lvRaw=!S.lvRaw;render()" title="texto bruto do PDF">¶</button></div>
+${S.lvS?`<div><input class="vd-in" id="lvq" placeholder="Buscar neste livro" oninput="lvSearch(this.value)"><div id="lvhits"></div></div>`:""}
+<div id="lvtxt" class="lvtxt" style="font-size:${fs}px">${S.lvRaw?`<div style="white-space:pre-wrap">${esc(b.pages[i].t)}</div><small class="sub">Texto bruto: vínculos desativados neste modo.</small>`:lvPageHtml(b,n)}</div>
+<div class="row"><button class="btn" style="flex:1" onclick="lvStep(-1)">◀ Anterior</button><button class="btn p" style="flex:1" onclick="lvStep(1)">Próxima ▶</button></div>
+<div id="lvbar"><button onpointerdown="event.preventDefault()" onclick="lvBarPick()">🔗 Ligar a questão</button></div>`}
+function lvProg(n){DB.LVP[LV.cur]={p:n,at:new Date().toISOString()};sv()}
+function lvStep(d){const b=LVB,i=Math.min(b.pages.length-1,Math.max(0,b.idx[LV.p]+d));LV.p=b.pages[i].n;LV.hl=null;lvProg(LV.p);render();scrollTo(0,0)}
+function lvGoP(v){const b=LVB,x=Number(v),p=b.pages.find(q=>q.n>=x)||b.pages[b.pages.length-1];LV.p=p.n;LV.hl=null;lvProg(LV.p);render();scrollTo(0,0)}
+function lvSearch(q){const b=LVB,nq=lvN(q).trim(),e=document.getElementById("lvhits");if(!e)return;if(nq.length<2){e.innerHTML="";return}const H=[];
+for(const p of b.pages){const t=lvN(p.t),i=t.indexOf(nq);if(i>=0){H.push(`<div class="gvc" style="display:block;border-radius:10px;margin:3px 0" onclick="lvGoP(${p.n});S.lvS=0;render()"><b>p.${p.n}</b> ${esc(p.t.slice(Math.max(0,i-35),i+60).replace(/\s+/g," "))}</div>`);if(H.length>=40)break}}
+e.innerHTML=H.join("")||`<small class="sub">Nada encontrado.</small>`}
+// --- seleção -> ligar a questão
+function lvOff(){const s=getSelection();if(!s||!s.rangeCount||s.isCollapsed)return null;const r=s.getRangeAt(0),c=document.getElementById("lvtxt");if(!c||!c.contains(r.startContainer)||!c.contains(r.endContainer))return null;const pre=document.createRange();pre.selectNodeContents(c);pre.setEnd(r.startContainer,r.startOffset);const a=pre.toString().length,t=r.toString().replace(/\s+/g," ").trim();return t?{a,b:a+r.toString().length,t}:null}
+document.addEventListener("selectionchange",()=>{const b=document.getElementById("lvbar");if(!b)return;const o=(S.tab=="lv"&&LV.cur&&!S.lvRaw)?lvOff():null;if(o)LV.sel=o;b.classList.toggle("on",!!(o&&o.t.length>=3))});
+function lvBarPick(){const o=lvOff()||LV.sel;if(!o){gmToast("Selecione o trecho de novo");return}LV.sel=o;lvPick()}
+function lvModal(h){const o=document.getElementById("lvov");o&&o.remove();document.body.insertAdjacentHTML("beforeend",`<div class="ov" id="lvov" onclick="lvClose()"><div class="gr" style="max-height:92vh;overflow:auto" onclick="event.stopPropagation()">${h}</div></div>`)}
+function lvClose(){const o=document.getElementById("lvov");o&&o.remove()}
+function lvPick(lid){LV.pk={sel:[],lid:lid||null,list:[],tit:""};lvModal(`<b>🔗 Ligar a questão</b>${lid?"":`<div class="vd-qf"><small>${esc((LV.sel||{}).t||"")}</small></div>`}<input class="vd-in" placeholder="Buscar (opcional): tema, banca, nº, trecho" oninput="lvFind(this.value)"><div id="lvres" style="max-height:42vh;overflow:auto"></div><div class="row"><button class="btn p" onclick="lvLigar()">Ligar</button>${lid?"":`<button class="btn" onclick="lvLigar(1)">Só destacar</button>`}<button class="btn" onclick="lvClose()">Cancelar</button></div>`);lvFind("")}
+function lvFind(q){const pk=LV.pk,nq=lvN(q).trim();pk.list=nq?Object.values(DB.Q).filter(x=>lvN([x.key,x.banca,x.ano,x.tema,x.subtema,x.disciplina,x.enunciado].join(" ")).includes(nq)).slice(0,25).map(x=>x.key):LV.rec.filter(k=>DB.Q[k]);pk.tit=nq?"Resultados":"Vistas por último";lvPkDraw()}
+function lvPkDraw(){const pk=LV.pk,e=document.getElementById("lvres");if(!e)return;e.innerHTML=`<small class="sub">${pk.tit}</small>`+(pk.list.map((k,i)=>{const q=DB.Q[k];return`<div class="gvc ${pk.sel.includes(k)?"on":""}" style="display:block;border-radius:10px;margin:4px 0" onclick="lvTogQ(${i})">${esc((q.banca||"")+" "+(q.ano||"")+" · nº "+q.numero+" · "+(q.tema||""))}<br><small>${esc((q.enunciado||"").slice(0,110))}</small></div>`}).join("")||`<div class="sub">Nada encontrado.</div>`)}
+function lvTogQ(i){const pk=LV.pk,k=pk.list[i],j=pk.sel.indexOf(k);j<0?pk.sel.push(k):pk.sel.splice(j,1);lvPkDraw()}
+function lvLigar(only){const pk=LV.pk;if(!only&&!pk.sel.length){alert("Escolha ao menos uma questão (ou use Só destacar).");return}
+if(pk.lid){const l=LVL().find(x=>x.id==pk.lid);if(l)l.q=[...new Set([...(l.q||[]),...pk.sel])]}
+else{const o=LV.sel;if(!o){alert("Selecione o trecho de novo.");return}const f=LVB.full||"",l={id:"v"+Date.now().toString(36)+Math.random().toString(36).slice(2,4),liv:LV.cur,p:LV.p,a:o.a,b:o.b,trecho:o.t.slice(0,600),pre:f.slice(Math.max(0,o.a-40),o.a),suf:f.slice(o.b,o.b+40),q:pk.sel.slice(),nota:"",at:new Date().toISOString(),fv:1};LVL().push(l);LV.hl=l.id}
+touch(1);lvClose();render();gmToast("🔗 Vínculo salvo")}
+function lvCard(id){const l=LVL().find(x=>x.id==id);if(!l)return;lvModal(`<b>🔗 Vínculo · p.${l.p}</b><div class="vd-qf"><small>${esc(l.trecho)}</small></div>${(l.q||[]).map((k,i)=>{const q=DB.Q[k];return`<div class="row" style="align-items:center"><small style="flex:1">${q?esc((q.banca||"")+" "+(q.ano||"")+" · nº "+q.numero+" · "+(q.tema||"")):esc(k)+" (fora do banco)"}</small>${q?`<button class="btn p" onclick="lvQ('${tgA(k)}','${l.id}')">▶ Questão</button>`:""}<button class="btn" onclick="lvUnlink('${l.id}',${i})">✕</button></div>`}).join("")||'<small class="sub">Sem questões ligadas.</small>'}<textarea id="lvn" rows="3" class="vd-in" placeholder="Anotação (opcional)">${esc(l.nota||"")}</textarea><div class="row"><button class="btn p" onclick="lvSaveNote('${l.id}')">Salvar anotação</button><button class="btn" onclick="lvPick('${l.id}')">＋ Questão</button><button class="btn" onclick="lvRm('${l.id}')">🗑 Remover</button></div>`)}
+function lvSaveNote(id){const l=LVL().find(x=>x.id==id);if(l){l.nota=(document.getElementById("lvn")||{}).value||"";touch(1)}lvClose();gmToast("Anotação salva")}
+function lvUnlink(id,i){const l=LVL().find(x=>x.id==id);if(l){l.q.splice(i,1);touch(1)}lvCard(id)}
+function lvRm(id){if(!confirm("Remover este destaque/vínculo?"))return;DB.LV=LVL().filter(x=>x.id!=id);touch(1);lvClose();render()}
+// --- ir e voltar livro <-> questão
+function lvQ(k,lid){const r={liv:LV.cur,p:LV.p,lid,sc:scrollY};lvClose();startSes([k]);S.retL=r;render()}
+async function lvBack(){const r=S.retL;if(!r)return;S.retL=null;await lvOpen(r.liv,r.p,{lid:r.lid,sc:r.sc})}
+async function lvOpen(id,p,o){o=o||{};if(!LVMETA[id]){alert("Este livro não está neste aparelho. Importe o arquivo na página Livros: o vínculo volta a funcionar.");S.tab="lv";LV.cur=null;render();return}
+LV.cur=id;LV.p=p||1;LV.hl=o.lid||null;LV.fromQ=o.k||null;S.tab="lv";S.pen=0;S.grid=0;render();
+setTimeout(()=>{if(o.sc!=null&&!o.lid){scrollTo(0,o.sc);return}const m=o.lid&&document.querySelector('.lvm[data-l="'+o.lid+'"]');m?m.scrollIntoView({block:"center"}):scrollTo(0,0)},350)}
+function lvQBar(){try{if(!S.SS||S.SS.fin)return"";const k=cur();if(!k||!S.SS.ans[k])return"";const L=LVL().filter(l=>(l.q||[]).includes(k));if(!L.length)return"";return`<div class="retb" style="flex-wrap:wrap">${L.map(l=>`<button class="btn p" onclick="lvOpen('${l.liv}',${l.p},{lid:'${l.id}',k:'${tgA(k)}'})">📖 ${esc(((LVMETA[l.liv]||{}).titulo||"Livro").slice(0,24))} · p.${l.p}</button>`).join("")}</div>`}catch(e){return""}}
+{const __s=startSes;startSes=function(ids){S.retL=null;return __s(ids)}}
+{const __r=render;render=function(){__r();try{if(S.SS&&!S.SS.fin&&S.tab=="r"){const k=cur();if(k&&LV.rec[0]!=k)LV.rec=[k,...LV.rec.filter(x=>x!=k)].slice(0,8)}}catch(e){}}}
+// --- backup principal: junta vínculos e progresso
+function lvMerge(j){const A=Array.isArray(j.livros_vinculos)?j.livros_vinculos:[];A.forEach(l=>{if(!l||!l.id)return;const o=LVL().find(x=>x.id==l.id);if(!o)LVL().push(l);else{o.q=[...new Set([...(o.q||[]),...(l.q||[])])];if(!o.nota&&l.nota)o.nota=l.nota}});
+Object.entries(j.livros_progresso||{}).forEach(([id,p])=>{const o=DB.LVP[id];if(!o||String(p.at)>String(o.at))DB.LVP[id]=p})}
+{const __i=impBanco;impBanco=function(j){const n=__i(j);try{lvMerge(j)}catch(e){}return n}}
+lvMetaLoad();
 </script></body></html>

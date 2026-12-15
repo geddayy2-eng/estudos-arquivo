@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f5f8b"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes">
-<title>Banco de Questões – Dashboard v47</title>
+<title>Banco de Questões – Dashboard v48</title>
 <style>
 :root{--bg:#f3f4f1;--card:#fff;--tx:#1b1f23;--mut:#66707a;--bd:#d9dcd6;--ac:#1f5f8b;--ok:#1e8e4e;--er:#c83a3a;--wn:#d99a12;--okb:#e1f3e8;--erb:#fae4e4}
 @media(prefers-color-scheme:dark){:root{--bg:#121516;--card:#1b2023;--tx:#e8ebea;--mut:#9aa5ad;--bd:#303a40;--ac:#6db3e8;--ok:#4cc585;--er:#ff7b7b;--wn:#f0b429;--okb:#14301f;--erb:#3a1c1c}}
@@ -2262,7 +2262,7 @@ if(com&&!$("#vqc").value.trim())$("#vqc").value=com;alert("Detectei "+L.length+"
 // ===== v40: integridade e preservação =====
 const EXTRA={leis:[],cues:[]};
 function h53(s,seed=0){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,c;i<s.length;i++){c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(16)}
-function extraObj(){const q=Object.values(DB.Q);return{leis:EXTRA.leis,cues_video:EXTRA.cues,livros_vinculos:DB.LV||[],livros_progresso:DB.LVP||{},app_versao:"v47",integridade:{questoes:q.length,resolucoes:DB.R.length,leis:EXTRA.leis.length,cues_video:EXTRA.cues.length,hash:h53(JSON.stringify([q,DB.R]))}}}
+function extraObj(){const q=Object.values(DB.Q);return{leis:EXTRA.leis,cues_video:EXTRA.cues,backup_id:EXTRA.bid||null,imagens_manifesto:EXTRA.man?{total:EXTRA.man.total,bytes:EXTRA.man.bytes}:null,imagens_itens:EXTRA.man?EXTRA.man.itens:[],livros_vinculos:DB.LV||[],livros_progresso:DB.LVP||{},app_versao:"v48",integridade:{questoes:q.length,resolucoes:DB.R.length,leis:EXTRA.leis.length,cues_video:EXTRA.cues.length,hash:h53(JSON.stringify([q,DB.R]))}}}
 async function refreshExtra(){try{EXTRA.leis=(await lgTx("readonly",s=>s.getAll()))||[]}catch(e){}try{EXTRA.cues=(await vdTx("readonly",s=>s.getAll()))||[]}catch(e){}}
 async function restoreExtra(j){let a=0,b=0;
 for(const n of j.leis||[]){if(!n||!n.codigo)continue;try{if(!(await lgTx("readonly",s=>s.get(n.codigo)))){await lgTx("readwrite",s=>s.put(n));LG.m[n.codigo]=n;delete LG.idx[n.codigo];a++}}catch(e){}}
@@ -2516,4 +2516,64 @@ function lvMerge(j){const A=Array.isArray(j.livros_vinculos)?j.livros_vinculos:[
 Object.entries(j.livros_progresso||{}).forEach(([id,p])=>{const o=DB.LVP[id];if(!o||String(p.at)>String(o.at))DB.LVP[id]=p})}
 {const __i=impBanco;impBanco=function(j){const n=__i(j);try{lvMerge(j)}catch(e){}return n}}
 lvMetaLoad();
+
+// ===== v48: integridade das imagens, partes numeradas, importação em um gesto =====
+const lvBid=()=>"bk"+Date.now().toString(36)+Math.random().toString(36).slice(2,4);
+DB.cfg.pjMB=DB.cfg.pjMB||25;DB.cfg.pzMB=DB.cfg.pzMB||80;
+{const __re=refreshExtra;refreshExtra=async function(){await __re();if(!EXTRA.keep)EXTRA.bid=lvBid();
+try{const a=await imgTx("readonly",s=>s.getAll())||[],it=[];let by=0;for(const x of a){const u=new Uint8Array(await x.blob.arrayBuffer());it.push({id:x.id,qk:x.qk||null,n:u.length,crc:crc32(u)});by+=u.length}EXTRA.man={total:it.length,bytes:by,itens:it}}catch(e){EXTRA.man=null}}}
+// --- divisão do JSON em partes (só as coleções grandes são repartidas; o resto fica inteiro na parte 1)
+function lvSplit(o,lim){if(JSON.stringify(o).length<=lim)return[o];
+const SPL=["questoes","resolucoes","eventos","anexos","notas","leis","cues_video","imagens_itens","resolucoes_quarentena","livros_vinculos","marcadas","textos","aulas","marcacoes_leis","gab_errado","tags_ia","rascunhos","aulas_video"],prim={},core={},heavy=[];
+for(const[k,v]of Object.entries(o)){if(v===null||typeof v!="object"){prim[k]=v;continue}if(SPL.includes(k)&&JSON.stringify(v).length>51200)heavy.push([k,v]);else core[k]=v}
+let cur={...prim,...core};const parts=[cur],base=JSON.stringify(prim).length+JSON.stringify(o.leitura||{}).length+200;let cs=JSON.stringify(cur).length,n=0;
+const put=(k,arr,key,it)=>{const len=JSON.stringify(it).length+(key?key.length+4:2);if(n>0&&cs+len>lim){cur={...prim,leitura:o.leitura};parts.push(cur);cs=base;n=0}if(arr)(cur[k]=cur[k]||[]).push(it);else(cur[k]=cur[k]||{})[key]=it;cs+=len;n++};
+for(const[k,v]of heavy){if(Array.isArray(v))v.forEach(it=>put(k,1,null,it));else Object.entries(v).forEach(([kk,it])=>put(k,0,kk,it))}
+const de=parts.length;parts.forEach((p,i)=>{if(!p.leitura)p.leitura=o.leitura;p.partes={n:i+1,de};const q=p.questoes||[],r=p.resolucoes||[];p.integridade={questoes:q.length,resolucoes:r.length,leis:(p.leis||[]).length,cues_video:(p.cues_video||[]).length,hash:h53(JSON.stringify([q,r]))}});return parts}
+// --- ZIP de imagens: com CRC e manifesto, em partes numeradas
+async function imgZipBuild(items,bid,n,de,total){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+const add=async(name,blob)=>{const u=new Uint8Array(await blob.arrayBuffer()),nm=enc.encode(name),c=crc32(u);parts.push(zW(30,[[0,0x04034b50,4],[4,20,2],[6,0x0800,2],[12,0x21,2],[14,c,4],[18,u.length,4],[22,u.length,4],[26,nm.length,2]]),nm,blob);cd.push({nm,c,n:u.length,off});off+=30+nm.length+u.length;return c};
+const meta=[];for(const x of items){const{blob,...m}=x,c=await add("i/"+x.id+".jpg",blob);meta.push({...m,crc:c,n:blob.size})}
+await add("meta.json",new Blob([JSON.stringify(meta)]));await add("manifest.json",new Blob([JSON.stringify({backup_id:bid,parte:n,de,imagens_no_arquivo:items.length,imagens_total:total,criado_em:new Date().toISOString(),app_versao:"v48"})]));
+let cs=0;cd.forEach(e=>{parts.push(zW(46,[[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x0800,2],[14,0x21,2],[16,e.c,4],[20,e.n,4],[24,e.n,4],[28,e.nm.length,2],[42,e.off,4]]),e.nm);cs+=46+e.nm.length});
+parts.push(zW(22,[[0,0x06054b50,4],[8,cd.length,2],[10,cd.length,2],[12,cs,4],[16,off,4]]));return new Blob(parts,{type:"application/zip"})}
+imgExp=async function(bid){try{bid=typeof bid=="string"?bid:lvBid();const a=(await imgTx("readonly",s=>s.getAll())||[]).sort((x,y)=>x.id<y.id?-1:1);if(!a.length){alert("Não há imagens para exportar.");return}
+const lim=Math.max(5,DB.cfg.pzMB||80)*1048576,G=[];let c=[],sz=0;for(const x of a){const n=x.blob.size||0;if(c.length&&sz+n>lim){G.push(c);c=[];sz=0}c.push(x);sz+=n}if(c.length)G.push(c);
+for(let i=0;i<G.length;i++){const b=await imgZipBuild(G[i],bid,i+1,G.length,a.length),u=URL.createObjectURL(b),el=document.createElement("a");el.href=u;el.download="imagens_"+today()+(G.length>1?"_parte"+(i+1)+"de"+G.length:"")+".zip";document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),9e4);if(i<G.length-1)await new Promise(r=>setTimeout(r,1300))}
+DB.meta.imgExp=new Date().toISOString();sv();if(G.length>1)gmToast("🖼 Imagens divididas em "+G.length+" partes numeradas")}catch(e){alert("Não consegui gerar o backup das imagens.")}}
+imgZipIn=async function(buf){const dv=new DataView(buf),dc=new TextDecoder();let e=buf.byteLength-22;while(e>=0&&dv.getUint32(e,true)!=0x06054b50)e--;if(e<0)throw new Error("zip");
+const n=dv.getUint16(e+10,true),F={};let p=dv.getUint32(e+16,true);
+for(let k=0;k<n;k++){const cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);if(dv.getUint16(p+10,true)!=0)throw new Error("zip");const s=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true);F[dc.decode(new Uint8Array(buf,p+46,nl))]=buf.slice(s,s+cs);p+=46+nl+el+cl}
+const meta=JSON.parse(dc.decode(F["meta.json"])),man=F["manifest.json"]?JSON.parse(dc.decode(F["manifest.json"])):null,have=new Set(await imgTx("readonly",s=>s.getAllKeys())||[]);let ad=0,bad=0,miss=0;
+for(const m of meta){const d=F["i/"+m.id+".jpg"];if(!d){miss++;continue}if(m.crc!=null&&crc32(new Uint8Array(d))!==m.crc){bad++;continue}if(have.has(m.id))continue;await imgTx("readwrite",s=>s.put({...m,blob:new Blob([d],{type:"image/jpeg"})}));ad++}
+return{ad,tot:meta.length,bad,miss,man}}
+function impTrack(kind,bid,n,de){const I=DB.meta.imp=DB.meta.imp||{},E=I[bid]=I[bid]||{json:[],zip:[],jde:0,zde:0};const L=E[kind];if(!L.includes(n))L.push(n);E[kind=="json"?"jde":"zde"]=de;E.at=new Date().toISOString();Object.keys(I).sort((a,b)=>String(I[b].at)<String(I[a].at)?-1:1).slice(6).forEach(k=>delete I[k]);sv()}
+function lvImgMan(j){if(!Array.isArray(j.imagens_itens)||!j.backup_id||!j.imagens_itens.length)return;let M=DB.meta.imgMan;if(!M||M.bid!=j.backup_id)M=DB.meta.imgMan={bid:j.backup_id,ids:{}};j.imagens_itens.forEach(x=>{M.ids[x.id]=[x.n,x.crc,x.qk]});M.at=new Date().toISOString()}
+{const __b=impBanco;impBanco=function(j){const n=__b(j);try{lvImgMan(j);if(j.backup_id)impTrack("json",j.backup_id,j.partes?j.partes.n:1,j.partes?j.partes.de:1)}catch(e){}return n}}
+const impZipMsg=(f,r)=>f.name+": "+r.ad+" imagem(ns) restaurada(s)"+(r.tot-r.ad-r.bad-r.miss?", "+(r.tot-r.ad-r.bad-r.miss)+" já existiam":"")+(r.bad?", ⚠ "+r.bad+" DANIFICADA(S) (soma de verificação não confere)":"")+(r.miss?", ⚠ "+r.miss+" ausente(s) no arquivo":"")+(r.man&&r.man.de>1?" [parte "+r.man.parte+" de "+r.man.de+"]":"")+((r.man&&DB.meta.imgMan&&DB.meta.imgMan.bid&&r.man.backup_id!=DB.meta.imgMan.bid)?"\n   ⚠ este ZIP é de outro backup que o último JSON importado":"");
+async function lvZips(Z){const L=[];for(const f of Z){try{const r=await imgZipIn(await f.arrayBuffer());if(r.man&&r.man.backup_id)impTrack("zip",r.man.backup_id,r.man.parte,r.man.de);L.push(impZipMsg(f,r))}catch(e){L.push(f.name+": arquivo inválido (use um .zip gerado por ‘Backup das imagens’)")}}return L}
+imgImp=function(){const i=document.createElement("input");i.type="file";i.multiple=true;i.accept=".zip,application/zip";i.onchange=async()=>{const L=await lvZips([...i.files]);alert(L.join("\n"));vfImgs()};i.click()}
+function impTudo(){const i=document.createElement("input");i.type="file";i.multiple=true;i.accept=".json,.zip,application/json,application/zip";i.onchange=async()=>{const F=[...i.files],J=F.filter(f=>/\.json$/i.test(f.name)),Z=F.filter(f=>/\.zip$/i.test(f.name));
+if(J.length){const dt=new DataTransfer();J.forEach(f=>dt.items.add(f));const el=document.getElementById("imp");el.files=dt.files;await el.onchange({target:el})}
+if(Z.length){const L=await lvZips(Z);alert(L.join("\n"))}vfImgs()};i.click()}
+// --- exportar tudo: JSON (em partes se pesado) + ZIP (em partes se pesado), com a mesma etiqueta de backup
+exF=async function(auto){const bid=lvBid(),d0=DB.meta.dirty;EXTRA.bid=bid;EXTRA.keep=1;try{await refreshExtra()}finally{EXTRA.keep=0}
+const iso=new Date().toISOString(),o=bancoObj(iso);o.backup_id=bid;const P=lvSplit(o,Math.max(5,DB.cfg.pjMB||25)*1048576),nm=i=>"Backup_Completo_"+today()+(auto===true?"_"+hhmm():"")+(P.length>1?"_parte"+(i+1)+"de"+P.length:"")+".json";
+P.forEach((p,i)=>setTimeout(()=>dl(nm(i),p),i*1000));if(P.length>1)gmToast("📦 Backup dividido em "+P.length+" partes numeradas");DB.meta.exp=iso;DB.meta.dirty=0;sv();render();
+if(auto!==true){setTimeout(()=>{try{imgTx("readonly",s=>s.count()).then(c=>{if(c>0)imgExp(bid)})}catch(e){}},P.length*1000+900);
+setTimeout(()=>{if(!confirm("Os arquivos de backup apareceram nos downloads do aparelho?\n\nOK = sim\nCancelar = não apareceram (mantenho o aviso de backup pendente)")){DB.meta.dirty=Math.max(1,d0);sv();render()}},P.length*1000+4500)}}
+// --- verificação
+async function vfImgs(){const recs=(await imgTx("readonly",s=>s.getAll()))||[],have=new Map(recs.map(x=>[x.id,x])),L=[];let ok=true;
+const sem=Object.values(DB.Q).filter(q=>q.tg&&q.tg.img&&!have.has(q.tg.img));
+const orf=recs.filter(x=>{if(!x.qk||/^ap:/.test(x.qk))return false;return !DB.Q[String(x.qk).replace(/^q:/,"")]});
+const M=DB.meta.imgMan,falt=M?Object.keys(M.ids).filter(id=>!have.has(id)):[];
+L.push("Imagens no aparelho: "+recs.length);
+L.push(sem.length?"⚠ Questões com print ausente: "+sem.length+"\n   "+sem.slice(0,8).map(q=>q.key).join(", ")+(sem.length>8?" …":""):"✔ Todas as questões com print têm a imagem");if(sem.length)ok=false;
+if(M){L.push(falt.length?"⚠ Do último JSON importado ("+Object.keys(M.ids).length+" imagens esperadas) faltam "+falt.length+" — importe o ZIP correspondente (ou as partes que faltam)":"✔ Todas as imagens listadas no último JSON importado estão presentes");if(falt.length)ok=false}else L.push("(Nenhum manifesto de imagens importado ainda: importe um JSON gerado na v48 para conferir por ele.)");
+L.push(orf.length?"ℹ Imagens ligadas a questões que não existem mais: "+orf.length+" (inofensivo; ocupam espaço)":"✔ Nenhuma imagem sem dona");
+const I=DB.meta.imp||{},ks=Object.keys(I).sort((a,b)=>String(I[b].at)<String(I[a].at)?-1:1);
+if(ks[0]){const E=I[ks[0]],mis=(L,de)=>{const f=[];for(let i=1;i<=de;i++)if(!L.includes(i))f.push(i);return f.length?" (faltam: "+f.join(", ")+")":" ✔"};L.push("Último backup importado: JSON "+E.json.sort().join(",")+" de "+(E.jde||"?")+(E.jde?mis(E.json,E.jde):"")+" | imagens "+(E.zip.length?E.zip.sort().join(",")+" de "+(E.zde||"?")+(E.zde?mis(E.zip,E.zde):""):"nenhum ZIP importado"));if(E.jde&&E.json.length<E.jde)ok=false;if(E.zde&&E.zip.length<E.zde)ok=false}
+lvModal(`<b>${ok?"✅":"⚠️"} Verificação de imagens</b><pre style="white-space:pre-wrap;font:inherit;margin:8px 0">${esc(L.join("\n"))}</pre><div class="row"><button class="btn p" onclick="lvClose()">Fechar</button></div>`)}
+function v48Card(){return`<div class="card"><b>🔁 Backup em partes e conferência</b><p class="sub" style="margin:6px 0">Se o arquivo passar do tamanho abaixo, é dividido em partes numeradas.</p><div class="row" style="align-items:center"><small>JSON</small><input type="number" min="5" style="width:5em" value="${DB.cfg.pjMB||25}" onchange="DB.cfg.pjMB=Math.max(5,+this.value||25);sv()"><small>MB · Imagens</small><input type="number" min="5" style="width:5em" value="${DB.cfg.pzMB||80}" onchange="DB.cfg.pzMB=Math.max(5,+this.value||80);sv()"><small>MB</small></div><div class="row"><button class="btn p" onclick="impTudo()">📥 Importar backup (JSON + imagens juntos)</button><button class="btn" onclick="vfImgs()">🔎 Verificar imagens</button></div></div>`}
+{const __c=stgCard;stgCard=function(){return __c()+v48Card()}}
 </script></body></html>
